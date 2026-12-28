@@ -21,7 +21,9 @@ await click('[aria-label*="ettings"]'); await page.waitForTimeout(500); await sn
 await click('[data-chapter="4"]'); await page.waitForSelector('.say .next', { timeout: 30000 }); await click('button.home'); await page.waitForSelector('dialog.sure'); await snap('leave'); await click('dialog.sure .go');
 await page.waitForSelector('.places', { timeout: 10000 }); ok('leaving a chapter goes back to the list', true);
 // No internet
-const cached = await page.waitForFunction(async () => { const n = (await caches.keys())[0]; if (!n) return 0; const k = (await (await caches.open(n)).keys()).length; const want = (await (await fetch('./sw.js')).text()).match(/FILES = (\[.*?\]);/); return want && k >= JSON.parse(want[1]).length ? k : 0; }, null, { timeout: 40000, polling: 1000 }).then((h) => h.jsonValue(), () => 0);
+// Asked again each second: waitForFunction takes an unfinished answer as a yes.
+const saved = async () => { const n = (await caches.keys())[0]; if (!n) return 0; const k = (await (await caches.open(n)).keys()).length; const want = (await (await fetch('./sw.js')).text()).match(/FILES = (\[.*?\]);/); return want && k >= JSON.parse(want[1]).length ? k : 0; };
+let cached = 0; for (let i = 0; i < 40 && !(cached = await page.evaluate(saved)); i++) await page.waitForTimeout(1000);
 ok('everything saved for offline play', cached > 0, `${cached} files`);
 await ctx.setOffline(true); await page.reload(); await page.waitForSelector('.title .big', { timeout: 20000 }).then(() => ok('opens with no internet', true), () => ok('opens with no internet', false));
 await click('.title .quiet >> nth=0'); await click('[data-chapter="6"]'); await page.waitForSelector('.say .next', { timeout: 20000 }).then(() => ok('a chapter starts with no internet', true), () => ok('a chapter starts with no internet', false));
