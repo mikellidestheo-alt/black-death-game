@@ -6,7 +6,7 @@ const [base, out, size, chapter, ...flags] = process.argv.slice(2);
 const has = (f) => flags.includes(f), val = (k, d) => flags.find((f) => f.startsWith(`${k}=`))?.slice(k.length + 1) ?? d;
 const [width, height] = size.split('x').map(Number), touch = width !== 1180 && !has('keys'), pace = Number(val('pace', 3));
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--ignore-gpu-blocklist', '--disable-accelerated-video-decode', '--enable-gpu', '--use-angle=gl', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
 const page = await ctx.newPage(), problems = new Set(), seen = [];
 page.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|GL Driver/.test(m.text()))) problems.add(`console ${m.type()}: ${m.text().slice(0, 260)}`); });
@@ -15,6 +15,8 @@ page.on('requestfailed', (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText
 const RIGHT = /^(route|trade|dog|smith|shepherd|clothseller|close|fever|boils|beak|animals|few)$/;
 const start = chapter === 'all' ? 1 : Number(chapter);
 await page.addInitScript(([n, all, extra]) => { if (!localStorage.getItem('t')) { localStorage.setItem('t', '1'); if (!all) localStorage.setItem('blackdeath.progress', JSON.stringify({ done: n - 1, truths: {}, fate: {}, wall: [], finds: [] })); localStorage.setItem('blackdeath.settings', JSON.stringify({ graphics: 'high', ...(extra ? { [extra.split(':')[0]]: extra.split(':')[1] === 'true' } : {}) })); } }, [start, chapter === 'all', val('set', '')]);
+// Counts the recorded sounds as they play, by their length in seconds.
+await page.addInitScript(() => { const start = AudioBufferSourceNode.prototype.start; window.__heard = {}; AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer?.duration; if (d && d !== 2 && d < 20) { const k = `${d.toFixed(2)}${this.loop ? ' background' : ''}`; window.__heard[k] = (window.__heard[k] ?? 0) + 1; } return start.apply(this, a); }; });
 await page.goto(`${base}/?debug&shot&pace=${pace}&fx=${val('fx', 'high')}${chapter === 'all' ? '' : `&chapter=${start}`}`);
 await page.waitForFunction(() => window.__game, null, { timeout: 30000 });
 let step = 0, still = 0, last = '', peak = { t: 0, c: 0, at: '' }, taps = 0;
@@ -75,4 +77,5 @@ if (!has('quiet')) console.log(seen.join('\n'));
 console.log(`${size} ch ${chapter} ${flags.join(' ')}: ${finished ? 'FINISHED' : 'NOT FINISHED'} in ${taps} taps; most ${Math.round(peak.t / 1000)}k triangles (${peak.at}), ${peak.c} draw calls`);
 for (const [n, l] of [['speech', hidden.filter((h) => !h.ask)], ['questions', hidden.filter((h) => h.ask)]]) { const f = l.filter((h) => h.face > 0.15).sort((a, b) => b.face - a.face); console.log(`  ${n}: ${l.length} boxes; ${f.length} cover part of a face, ${l.filter((h) => h.body > 0.5).length} cover over half a body${f.slice(0, 4).map((h) => `\n    ${Math.round(h.face * 100)}% ${h.at}`).join('')}`); }
 console.log(problems.size ? [...problems].map((p) => `  ! ${p}`).join('\n') : '  no problems');
+console.log('sounds heard (seconds: times)', JSON.stringify(await page.evaluate(() => window.__heard).catch(() => null)));
 await browser.close();

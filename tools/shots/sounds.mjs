@@ -2,7 +2,7 @@
 // node tools/shots/sounds.mjs <base-url of a built game>
 import { chromium } from 'playwright-core';
 const base = process.argv[2], bad = [];
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl', '--no-sandbox', '--mute-audio'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--ignore-gpu-blocklist', '--disable-accelerated-video-decode', '--enable-gpu', '--use-angle=gl', '--no-sandbox', '--mute-audio'] });
 const page = await (await browser.newContext({ viewport: { width: 700, height: 500 } })).newPage();
 page.on('console', (m) => { if (m.type() === 'error') bad.push(m.text().slice(0, 200)); }); page.on('pageerror', (e) => bad.push(e.message));
 await page.addInitScript(() => {

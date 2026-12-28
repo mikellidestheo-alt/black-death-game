@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 const [base, out, size, ...flags] = process.argv.slice(2), [width, height] = size.split('x').map(Number), touch = width !== 1180;
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--ignore-gpu-blocklist', '--disable-accelerated-video-decode', '--enable-gpu', '--use-angle=gl', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch }), page = await ctx.newPage(), bad = [];
 page.on('console', (m) => { if (m.type() === 'error') bad.push(m.text().slice(0, 200)); }); page.on('pageerror', (e) => bad.push(e.message));
 const ok = (name, yes, more = '') => console.log(`${yes ? 'ok  ' : 'FAIL'} ${name} ${more}`);
