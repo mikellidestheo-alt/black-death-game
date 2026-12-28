@@ -157,7 +157,7 @@ export async function play(g: Game): Promise<void> {
     const pick = (await dir.choose(done.length ? t.order2 : t.order, left.map((s) => ({ id: s, label: text.stages[s], icon: s })))) as Stage;
     if (isNextStage(done, pick)) { done.push(pick); w.sounds.play('tap'); } else { clean = false; dir.stamp(false); await dir.say('wisewoman', t.orderHint, maud); }
   }
-  dir.mark('order', clean);
+  dir.mark('order', clean, true);
   await dir.say('physician', t.orderRight, doc);
   await diagnosis(g, 'hob');
 

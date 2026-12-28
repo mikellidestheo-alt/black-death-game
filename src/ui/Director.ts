@@ -237,7 +237,8 @@ export class Director {
     const ok = right.includes(await this.choose(prompt, list));
     return () => this.mark(q, ok);
   }
-  mark(q: Question, right: boolean): void { answer(this.progress, q, right); this.stamp(right); }
+  /** `right` goes in the score. `shown` is the stamp: after a second try, the pick just made can be right although the score is not. */
+  mark(q: Question, right: boolean, shown = right): void { answer(this.progress, q, right); this.stamp(shown); }
   /** A big tick or cross with a word, never colour alone. */
   stamp(right: boolean): void {
     this.world.sounds.play(right ? 'right' : 'wrong');

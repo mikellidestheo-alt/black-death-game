@@ -45,3 +45,4 @@ One line per decision: date, what was decided, why.
 - 2026-12-28: The film, extras, play and sound tests switch off the laptop's hardware video decoding for the same reason.
 - 2026-12-28: People rest their hands at the waist or by their sides (Theo). An arm lifts only to do something, such as point, reach or carry. The waist pose is fitted to each person's body and clothes by `tools/film/hands.py`, which writes `src/scene/hands.json`. The film uses the same poses.
 - 2026-12-28: On Cloudflare the film goes through `worker/film.js`. Cloudflare's file hosting ignores requests for part of a file, and Safari needs those to play video. Any new video must be an `.mp4` in `public/film/`.
+- 2026-12-28: In a question with several steps, the stamp judges the pick just made. The score still counts only the first try.

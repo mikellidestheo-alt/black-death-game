@@ -31,7 +31,7 @@ const state = () => page.evaluate(() => {
 });
 const press = async (b) => { taps++; if (has('keys')) { await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.focus(), [b.x, b.y]); await page.keyboard.press('Enter'); } else if (touch) await page.touchscreen.tap(b.x, b.y); else await page.mouse.click(b.x, b.y); };
 const count = new Map(), hidden = []; let scratched = 0;
-let wrongs = new Set(), finished = false;
+let wrongs = new Set(), finished = false; const stamps = [];
 while (Date.now() < deadline) {
   const s = await state();
   if (s.tri > peak.t) peak = { t: s.tri, c: Math.max(peak.c, s.calls), at: `ch${s.ch} ${s.say.slice(0, 40)}` }; peak.c = Math.max(peak.c, s.calls);
@@ -71,7 +71,10 @@ while (Date.now() < deadline) {
   else b = B.find((x) => /next|big|home/.test(x.cls)) ?? B[0];
   await press(b).catch((e) => problems.add(e.message.slice(0, 120)));
   await page.waitForTimeout(110);
+  // The order of the signs: the right pick must look right, even after a wrong one.
+  if (b.id === 'boils') { const cls = await page.$$eval('.stamp', (l) => l.at(-1)?.className ?? 'none'); stamps.push(cls); if (!cls.includes('yes')) problems.add(`boils picked second is right, but the stamp was "${cls}"`); }
 }
+if (stamps.length) console.log('stamps for boils:', stamps.join(', '));
 if (!finished) problems.add('did not reach the end');
 if (!has('quiet')) console.log(seen.join('\n'));
 console.log(`${size} ch ${chapter} ${flags.join(' ')}: ${finished ? 'FINISHED' : 'NOT FINISHED'} in ${taps} taps; most ${Math.round(peak.t / 1000)}k triangles (${peak.at}), ${peak.c} draw calls`);
