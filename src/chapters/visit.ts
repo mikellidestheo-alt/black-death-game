@@ -34,7 +34,7 @@ const spotAt = (p: Actor, place: Place, flask: Vector3): (() => Vector3) => () =
 async function examine(g: Game, id: PatientId, p: Actor, c: Cast, shown: (place: Place) => void): Promise<void> {
   const { dir, world: w } = g, found = new Map<Place, string>(), notes = text.findings[id] as Partial<Record<Place, string>>;
   const flask = new Vector3(0.55, 0.72, 0.35);
-  const draw = (): void => dir.panel(chart(t.patients[id], PATIENTS[id].places.map((pl) => ({ icon: pl, label: text.places[pl], found: found.get(pl) ?? null }))));
+  const draw = (): void => dir.panel(chart(t.patients[id], PATIENTS[id].places.map((pl) => ({ icon: pl, label: text.places[pl], found: found.get(pl)?.replace(/\. .*/, '') ?? null }))));
   draw();
   dir.goal(t.examine);
   while (found.size < PATIENTS[id].places.length) {
@@ -47,6 +47,7 @@ async function examine(g: Game, id: PatientId, p: Actor, c: Cast, shown: (place:
     const at = spotAt(p, place, flask)();
     w.shot(place === 'flask' ? [at.x - 0.15, at.y + 0.35, at.z + 1.35] : id === 'walter' ? [at.x + 0.25, at.y + 0.15, at.z + 1.35] : [at.x + 0.3, at.y + 0.95, at.z + 1.15], [at.x + 0.08, at.y - 0.02, at.z], 0.8);
     await dir.say(null, notes[place]!);
+    if (place === 'flask' && found.size < PATIENTS[id].places.length) w.shot([0.55, 1.55, 2.2], [-0.85, 0.85, -0.7], 0.9);
   }
   dir.goal('');
   c.doc.strike('stand');

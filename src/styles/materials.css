@@ -19,6 +19,9 @@
   background: var(--rivet) 11px 2px / 12px 12px no-repeat, var(--rivet) calc(100% - 11px) 4px / 12px 12px no-repeat, var(--rivet) 10px calc(100% - 3px) / 12px 12px no-repeat, var(--rivet) calc(100% - 15px) calc(100% - 2px) / 12px 12px no-repeat,
     url('./oak.webp'), linear-gradient(#5a3d28 0 2px, transparent 2px calc(100% - 3px), #0e0805 calc(100% - 3px)), linear-gradient(180deg, #402a1b, var(--oak));
 }
+/* Plain oak buttons need a brass edge, because they often lie on an oak page. */
+.quiet { box-shadow: inset 0 0 0 2px #c79a4b !important; }
+.quiet::before { clip-path: none; }
 .say, .ask, .goal, .hint, .corner, .home, .quiet, .chart, .card, .option, .spot, .place, .settings, dialog.sure { isolation: isolate; background: none; border: 0; border-radius: 0; box-shadow: none; }
 
 /* Red wax and rubric ink */
