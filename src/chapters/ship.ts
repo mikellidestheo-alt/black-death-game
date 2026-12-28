@@ -26,7 +26,7 @@ export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
   await dir.fade(() => dir.after(w.load(NEEDS[1]!)), text.chapters[0]!.role);
   hold ??= new Hold();
-  w.go(hold, 'night'); w.play('flea-night'); w.sounds.loop('wind');
+  w.go(hold, 'night'); w.play('flea-night'); w.sounds.loop('ship');
   const f = w.flea(), rat = w.beast('rat'), sailor = w.person('sailor');
   f.root.visible = true; f.setFace('smug');
   const bale = prop('bale', -0.95, 0, -0.35, 0.35), sack = prop('sack', 0.95, 0, -0.75, 0.6, 1.1), going = prop('bale', 0.05, 0, -0.95, -0.2);

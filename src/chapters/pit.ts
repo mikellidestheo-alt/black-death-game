@@ -21,7 +21,7 @@ export async function play(g: Game): Promise<void> {
   field?.group.removeFromParent();
   field = new PitField();
   const p = field;
-  w.go(p, 'dusk'); w.play('the-pit'); w.sounds.loop('wind');
+  w.go(p, 'dusk'); w.play('the-pit'); w.sounds.loop('hill');
   const wat = w.person('apprentice').standUp().place(-1.7, 1.35, 0.4), master = w.person('oldman').standUp().place(-0.4, 1.75, -0.5);
   master.strike('folded', true).look(wat.bone('head')); wat.look(master.bone('head'));
   p.cart.position.set(9, 0, -2.6); p.spade.visible = false;

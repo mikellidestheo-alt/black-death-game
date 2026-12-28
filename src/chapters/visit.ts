@@ -168,16 +168,16 @@ export async function play(g: Game): Promise<void> {
     maud.place(-1.98, -0.55, 1.2).look(a.bone('head')); doc.look(a.bone('head'));
   }, t.house2);
   const agnes = w.person('agnes');
-  w.sounds.play('cough');
+  w.sounds.play('cough-bad'); w.sounds.often('cough-bad', 9, 15, 0.45);
   await dir.say('wisewoman', t.agnes, maud);
   await examine(g, 'agnes', agnes, c, (place) => {
     agnes.strike(place === 'arm' ? 'liftArm' : 'lie');
-    if (place === 'breath') { w.sounds.play('cough'); if (gross()) { r.cloth.position.set(-0.62, r.bedTop + 0.27, -0.95); r.cloth.visible = true; } }
+    if (place === 'breath') { w.sounds.play('cough-bad'); if (gross()) { r.cloth.position.set(-0.62, r.bedTop + 0.27, -0.95); r.cloth.visible = true; } }
   });
   w.shot([0.55, 1.55, 2.2], [-0.85, 0.85, -0.7], 1);
   await diagnosis(g, 'agnes');
   await dir.fade(() => {
-    r.cloth.visible = false; w.hide(agnes); agnes.busy = 'none';
+    r.cloth.visible = false; w.hide(agnes); agnes.busy = 'none'; w.sounds.often(null);
     const x = w.person('walter').sitAt(0.55, 0.35, 0.1); x.setFace('sad'); x.skin.flush.value = 0; r.stool.visible = true;
     doc.place(-0.35, 0.05, 0).turnTo(0.55, 0.35); doc.look(x.bone('head')); maud.look(x.bone('head'));
     w.shot([0.75, 1.35, 2.6], [0.25, 0.95, 0], 0);

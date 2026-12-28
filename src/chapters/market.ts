@@ -24,7 +24,7 @@ export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
   await dir.fade(() => dir.after(w.load(NEEDS[2]!)), `${text.chapters[1]!.when}. ${text.chapters[1]!.role}`);
   village ??= new Village();
-  w.go(village, 'day'); w.play('village-day'); w.sounds.loop('wind');
+  w.go(village, 'day'); w.play('village-day'); w.sounds.loop('village');
   const who = new Map<Person, Actor>();
   for (const [p, n] of Object.entries(MODEL) as [Exclude<Person, 'dog'>, Name][]) who.set(p, w.person(n).standUp().place(...SPOT[p]));
   const dog = w.beast('dog').place(...SPOT.dog), wat = who.get('you')!;

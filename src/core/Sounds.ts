@@ -1,13 +1,35 @@
-export type Sound = 'hop' | 'land' | 'cough' | 'sneeze' | 'squelch' | 'bell' | 'rat' | 'chicken' | 'fire' | 'wind' | 'spade' | 'scratch' | 'knock' | 'coin' | 'tap' | 'right' | 'wrong' | 'candle' | 'rain' | 'reap' | 'dog' | 'splash' | 'page' | 'thud';
+import LOOPS from './loops.json';
 
-/** Every sound effect in the game, made from noise and simple tones. No recordings. */
+export type Sound = 'cough-bad' | 'owl' | 'hop' | 'land' | 'cough' | 'sneeze' | 'squelch' | 'bell' | 'rat' | 'chicken' | 'fire' | 'wind' | 'spade' | 'scratch' | 'knock' | 'coin' | 'tap' | 'right' | 'wrong' | 'candle' | 'rain' | 'reap' | 'dog' | 'splash' | 'page' | 'thud';
+/** The background sounds. */
+export type Bed = keyof typeof LOOPS;
+
+/** Sounds that have a file in public/sounds/, and how loud each one is. The rest are made below from noise and simple tones. */
+const FILES: Partial<Record<Sound, number>> = { cough: 0.8, 'cough-bad': 0.75, sneeze: 0.75, chicken: 0.6, dog: 0.55, rat: 0.4, bell: 0.7, spade: 0.6, knock: 0.85, coin: 0.5, reap: 0.55, owl: 0.3 };
+const LOUD: Record<Bed, number> = { ship: 0.55, village: 0.42, fire: 0.42, hill: 0.55, night: 0.35, rain: 0.8 };
+
+/** Every sound effect in the game. If a file cannot be loaded, the made version of that sound plays instead. */
 export class Sounds {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private noise: AudioBuffer | null = null;
-  private bed: { name: Sound; gain: GainNode; src: AudioBufferSourceNode } | null = null;
-  private wantBed: Sound | null = null;
-  constructor(private on: boolean) {}
+  private bed: { name: Bed; gain: GainNode; src: AudioBufferSourceNode } | null = null;
+  private wantBed: Bed | null = null;
+  private readonly files = new Map<string, Promise<AudioBuffer | null>>();
+  private readonly ready = new Map<string, AudioBuffer>();
+  private timer = 0;
+  constructor(private on: boolean) {
+    document.addEventListener('visibilitychange', () => { if (document.hidden) void this.ctx?.suspend(); else void this.ctx?.resume(); });
+  }
+
+  private file(name: string): Promise<AudioBuffer | null> {
+    let f = this.files.get(name);
+    if (!f) {
+      f = fetch(`./sounds/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then((b) => this.ctx!.decodeAudioData(b)).then((b) => { this.ready.set(name, b); return b; }).catch(() => null);
+      this.files.set(name, f);
+    }
+    return f;
+  }
 
   /** Call from a tap or key press. */
   unlock(): void {
@@ -18,9 +40,10 @@ export class Sounds {
     const n = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.noise = n;
-    if (this.wantBed) this.loop(this.wantBed);
+    for (const s of Object.keys(FILES)) void this.file(s);
+    if (this.wantBed) this.startBed(this.wantBed);
   }
-  setOn(on: boolean): void { this.on = on; const b = this.wantBed; if (!on) { this.stopBed(); this.wantBed = b; } else if (b) this.loop(b); }
+  setOn(on: boolean): void { this.on = on; const b = this.wantBed; if (!on) this.stopBed(); else if (b) this.startBed(b); }
 
   private tone(f0: number, f1: number, t: number, len: number, vol: number, type: OscillatorType = 'sine'): void {
     const c = this.ctx!, o = c.createOscillator(), g = c.createGain(), at = c.currentTime + t;
@@ -35,13 +58,19 @@ export class Sounds {
     s.connect(f); f.connect(g); g.connect(this.out!); s.start(at, Math.random()); s.stop(at + len + 0.02);
   }
 
-  play(s: Sound): void {
+  /** `vol` is for sounds that come from further away. */
+  play(s: Sound, vol = 1): void {
     if (!this.on || !this.ctx || !this.out) return;
-    const r = 0.94 + Math.random() * 0.12;
+    const r = 0.94 + Math.random() * 0.12, rec = this.ready.get(s);
+    if (rec) {
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      src.buffer = rec; src.playbackRate.value = s === 'bell' ? 1 : r; g.gain.value = (FILES[s] ?? 0.6) * vol;
+      src.connect(g); g.connect(this.out); src.start(); return;
+    }
     switch (s) {
       case 'hop': this.tone(180 * r, 620 * r, 0, 0.2, 0.35, 'triangle'); this.hiss(900, 2600, 0, 0.12, 0.12); break;
       case 'land': this.tone(150 * r, 60, 0, 0.12, 0.45); this.hiss(500, 200, 0, 0.08, 0.2); break;
-      case 'cough': for (const t of [0, 0.3, 0.52]) { this.hiss(620 * r, 330, t, 0.2, 0.7, 1.6); this.tone(190 * r, 95, t, 0.15, 0.3, 'sawtooth'); } break;
+      case 'cough': case 'cough-bad': for (const t of [0, 0.3, 0.52]) { this.hiss(620 * r, 330, t, 0.2, 0.7, 1.6); this.tone(190 * r, 95, t, 0.15, 0.3, 'sawtooth'); } break;
       case 'sneeze': this.hiss(1400, 2600, 0, 0.35, 0.12, 2, 'bandpass', 0.25); this.hiss(3200, 900, 0.4, 0.4, 0.7, 0.8); this.tone(420, 160, 0.4, 0.2, 0.2, 'sawtooth'); break;
       case 'squelch': this.hiss(300, 1500, 0, 0.16, 0.5, 6); this.hiss(1300, 260, 0.13, 0.22, 0.55, 7); this.tone(120, 320, 0.05, 0.14, 0.2); break;
       case 'bell': for (const [m, v] of [[1, 0.4], [2.02, 0.22], [2.74, 0.16], [4.1, 0.08], [5.4, 0.05]] as const) this.tone(262 * m, 261 * m, 0, 2.6 / Math.sqrt(m), v); break;
@@ -64,20 +93,35 @@ export class Sounds {
     }
   }
 
-  /** A quiet background: wind, fire or rain. Null stops it. */
-  loop(name: 'wind' | 'fire' | 'rain' | Sound | null): void {
+  /** A quiet background. Null stops it. Also ends anything started by `often`, and at night an owl calls now and then. */
+  loop(name: Bed | null): void {
     this.wantBed = name;
+    this.often(name === 'night' ? 'owl' : null, 16, 34);
     if (this.bed?.name === name) return;
     this.stopBed();
-    const c = this.ctx;
-    if (!name || !c || !this.on || !this.noise) return;
-    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = this.noise; src.loop = true;
-    f.type = name === 'wind' ? 'bandpass' : name === 'rain' ? 'highpass' : 'lowpass'; f.frequency.value = name === 'wind' ? 340 : name === 'rain' ? 1400 : 420; f.Q.value = name === 'wind' ? 1.4 : 0.5;
-    g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(name === 'rain' ? 0.16 : name === 'wind' ? 0.1 : 0.09, c.currentTime + 1.5);
-    if (name !== 'rain') { const l = c.createOscillator(), a = c.createGain(); l.frequency.value = name === 'wind' ? 0.13 : 5.3; a.gain.value = name === 'wind' ? 130 : 160; l.connect(a); a.connect(f.frequency); l.start(); src.onended = () => l.stop(); }
-    src.connect(f); f.connect(g); g.connect(this.out!); src.start();
-    this.bed = { name, gain: g, src };
+    if (name) this.startBed(name);
+  }
+  private startBed(name: Bed): void {
+    if (!this.ctx || !this.on || this.bed?.name === name) return;
+    void this.file(name).then((buf) => {
+      const c = this.ctx!, made = buf ?? this.noise;
+      if (!made || !this.on || this.wantBed !== name || this.bed?.name === name) return;
+      this.stopBed();
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = made; src.loop = true;
+      if (buf) { src.loopStart = 0.1; src.loopEnd = 0.1 + LOOPS[name]; src.connect(g); }
+      else { const f = c.createBiquadFilter(); f.type = name === 'rain' ? 'highpass' : 'lowpass'; f.frequency.value = name === 'rain' ? 1400 : 420; src.connect(f); f.connect(g); }
+      g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(buf ? LOUD[name] : 0.1, c.currentTime + 1.5);
+      g.connect(this.out!); src.start();
+      this.bed = { name, gain: g, src };
+    });
+  }
+  /** Repeats a sound every so often, `min` to `max` seconds apart, until told null or the background changes. */
+  often(s: Sound | null, min = 6, max = 10, vol = 1): void {
+    clearTimeout(this.timer);
+    if (!s) return;
+    const next = (): void => { this.timer = window.setTimeout(() => { if (!document.hidden) this.play(s, vol); next(); }, (min + Math.random() * (max - min)) * 1000); };
+    next();
   }
   private stopBed(): void {
     const b = this.bed, c = this.ctx;

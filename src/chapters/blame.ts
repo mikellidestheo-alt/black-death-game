@@ -95,7 +95,7 @@ export async function play(g: Game): Promise<void> {
   const good = plans.filter((a) => EFFECT[a] > 0);
   const reveal = await dir.hunch('hunch-plan', t.hunch, [...plans.map((a) => ({ id: a as string, label: text.actions[a].name, icon: a })), { id: 'both', label: t.hunchBoth, icon: 'tick' }, { id: 'neither', label: t.hunchNeither, icon: 'dash' }], [good.length === 2 ? 'both' : good[0] ?? 'neither']);
 
-  await dir.fade(() => { street ??= new Village(true); w.go(street, 'night'); w.play('flea-night'); w.sounds.loop('wind'); stage(w, plans[0]!); }, text.ui.dark);
+  await dir.fade(() => { street ??= new Village(true); w.go(street, 'night'); w.play('flea-night'); w.sounds.loop('night'); stage(w, plans[0]!); }, text.ui.dark);
   await dir.say('flea', t.night);
   const tell = async (a: Action): Promise<void> => {
     dir.goal(text.actions[a].name);

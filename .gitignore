@@ -9,3 +9,5 @@ art/blender/bake/
 *.blend1
 art/blender/export/
 __pycache__/
+art/film/
+art/sounds/

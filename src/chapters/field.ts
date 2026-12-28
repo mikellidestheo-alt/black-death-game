@@ -15,7 +15,7 @@ export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
   await dir.fade(() => dir.after(w.load(NEEDS[6]!)), `${text.chapters[5]!.when}. ${text.chapters[5]!.role}`);
   const f = new CornField();
-  w.go(f, 'day'); w.play('village-day'); w.sounds.loop('wind');
+  w.go(f, 'day'); w.play('village-day'); w.sounds.loop('village');
   const wat = w.person('apprentice').standUp().place(-0.9, 2.1, 0.3), will = w.person('reaper').standUp().place(0.75, 2.0, -0.35);
   const tool = (key: string) => w.keep(key, () => { const o = prop('sickle', 0, 0, 0, 0, 1 / 0.275); o.rotation.set(1.2, 0, 0); return o; });
   wat.attach('handR', tool('sickle1'), [-1.3, 2.25, 0.6]); will.attach('handR', tool('sickle2'), [-1.3, 2.25, 0.6]);
@@ -65,7 +65,7 @@ export async function play(g: Game): Promise<void> {
   // The lord needs them now
   const lord = w.person('lord');
   await dir.fade(() => {
-    f.rain.points.visible = false; w.sounds.loop('wind'); w.hide(flea);
+    f.rain.points.visible = false; w.sounds.loop('village'); w.hide(flea);
     wat.standUp().place(-0.8, 2.0, 0.9); will.standUp().place(-1.75, 1.6, 0.9); lord.standUp().place(0.75, 1.95, -0.9).strike('point', true);
     lord.look(wat.bone('head')); wat.look(lord.bone('head')); will.look(lord.bone('head'));
     w.shot([-0.1, 1.6, 5.4], [-0.1, 1.05, 1.6], 0);
