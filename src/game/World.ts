@@ -1,4 +1,4 @@
-import { Object3D, Vector3 } from 'three';
+import { Object3D, PointLight, Vector3 } from 'three';
 import type { Engine } from '../core/Engine';
 import type { Music, Track } from '../core/Music';
 import type { Settings } from '../core/settings';
@@ -33,8 +33,11 @@ export class World {
   private move = { t: 1, secs: 1 };
   private clock = 0;
   onUpdate: ((dt: number) => void) | null = null;
+  /** A little warm light that stays with the flea, so his face can always be read. */
+  private readonly lamp = new PointLight('#ffcf94', 0, 2.2, 1.6);
 
   constructor(readonly engine: Engine, readonly settings: Settings, readonly music: Music, readonly sounds: Sounds) {
+    engine.scene.add(this.lamp);
     engine.each((dt) => this.update(dt));
   }
 
@@ -63,7 +66,13 @@ export class World {
     this.place.still = this.settings.reducedMotion;
     this.engine.gfx.setMood(this.place.setTime(t, this.engine.scene));
   }
+  private readonly kept = new Map<string, Object3D>();
+  /** Something carried by a person: made once, shown again whenever it is asked for, put away by the next scene. */
+  keep(key: string, make: () => Object3D): Object3D { let o = this.kept.get(key); if (!o) this.kept.set(key, (o = make())); o.visible = true; return o; }
+  /** Clears people and props but keeps the place. */
+  reset(): void { this.clear(); }
   private clear(): void {
+    for (const o of this.kept.values()) { o.visible = false; o.removeFromParent(); }
     for (const o of this.extras) this.engine.scene.remove(o);
     this.extras.length = 0; this.live.clear(); this.onUpdate = null;
   }
@@ -82,6 +91,12 @@ export class World {
     this.move = { t: secs <= 0 ? 1 : 0, secs: Math.max(0.01, this.settings.reducedMotion ? Math.min(secs, 0.01) : secs) };
     if (secs <= 0) { this.at.pos.copy(this.to.pos); this.at.look.copy(this.to.look); }
   }
+  /** Keeps up with something that moves, such as the hopping flea. k is 0 to 1. */
+  follow(pos: P3, look: P3, k: number): void {
+    this.move.t = 1;
+    this.at.pos.lerp(this.to.pos.set(...pos), k); this.at.look.lerp(this.to.look.set(...look), k);
+    this.to.pos.copy(this.at.pos); this.to.look.copy(this.at.look);
+  }
   /** Where a point in the scene is on the screen, in CSS pixels. Null when it is behind the camera. */
   onScreen(p: Vector3): { x: number; y: number } | null {
     const v = p.clone().project(this.engine.camera), c = this.engine.renderer.domElement;
@@ -93,6 +108,9 @@ export class World {
     this.place?.update(dt);
     for (const u of this.live) u.update(dt);
     this.onUpdate?.(dt);
+    const f = this.fleaNow?.root, near = f?.visible && f.parent && this.time !== 'day';
+    this.lamp.intensity = near ? 1.5 * f.scale.x ** 1.4 : 0;
+    if (near) { this.lamp.position.copy(this.engine.camera.position).sub(f.position).setY(0).normalize().multiplyScalar(0.85 * f.scale.x).add(f.position); this.lamp.position.y += 0.75 * f.scale.x; this.lamp.position.x -= 0.25 * f.scale.x; }
     const m = this.move;
     m.t = Math.min(1, m.t + dt / m.secs);
     const k = ease(m.t), cam = this.engine.camera;

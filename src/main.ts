@@ -1,12 +1,16 @@
 import './styles/main.css';
-import { FleaTest } from './chapters/fleaTest';
 import { Engine } from './core/Engine';
 import { text } from './core/i18n';
 import { Music } from './core/Music';
 import { loadSettings } from './core/settings';
-import { FACES, Flea } from './scene/Flea';
-import { Room, type TimeOfDay } from './scene/Room';
+import { Sounds } from './core/Sounds';
+import { Game } from './game/Game';
+import { World } from './game/World';
+import { loadProgress } from './rules/progress';
+import { Director } from './ui/Director';
 import { el } from './ui/dom';
+import { icon } from './ui/icons';
+import { sure } from './ui/screens';
 import { settingsPanel } from './ui/SettingsPanel';
 
 const stage = document.getElementById('stage')!;
@@ -14,97 +18,51 @@ const loading = document.getElementById('loading')!;
 const status = document.getElementById('status')!;
 const params = new URLSearchParams(location.search);
 
-async function start(): Promise<void> {
-  document.title = document.title || text.title;
+function start(): void {
   status.textContent = text.loading;
-  const settings = loadSettings();
-  const music = new Music(settings.music);
+  const settings = loadSettings(), music = new Music(settings.music), sounds = new Sounds(settings.sounds);
   let engine: Engine;
-  try {
-    engine = new Engine(stage, settings.graphics);
-  } catch {
-    status.textContent = text.noWebgl;
-    return;
-  }
-  const room = new Room(engine.scene);
-  const applySettings = (): void => {
-    document.body.classList.toggle('large', settings.largeText);
-    room.still = settings.reducedMotion;
-  };
-  applySettings();
-
-  let time: TimeOfDay = params.get('time') === 'day' ? 'day' : 'night';
-  let flea: Flea | null = null;
-  let test: FleaTest | null = null;
-  const light = (): void => {
-    engine.gfx.setMood(room.setTime(time));
-    if (flea) { flea.rimColor.set(time === 'night' ? '#7fe0da' : '#ffe9c4'); flea.rimPower.value = time === 'night' ? 0.8 : 0.5; flea.fill.value.set(time === 'night' ? '#8a6a4c' : '#4a4036'); }
-    void music.play(time === 'night' ? 'flea-night' : 'village-day');
-  };
-
-  try {
-    flea = await Flea.load(engine.renderer);
-    test = new FleaTest(engine, flea, stage);
-  } catch (e) {
-    console.warn('Flea model not loaded', e);
-    engine.camera.position.set(0, 0.95, 3.4);
-    engine.camera.lookAt(0, 0.9, -1);
-  }
+  try { engine = new Engine(stage, settings.graphics); } catch { status.textContent = text.noWebgl; return; }
   engine.gfx.prepareScene(engine.scene);
-  room.afterPrepare();
-  light();
+  const world = new World(engine, settings, music, sounds);
+  const dir = new Director(world, document.body);
+  const game = new Game(world, dir, loadProgress());
+  const apply = (): void => { document.body.classList.toggle('large', settings.largeText); document.body.classList.toggle('calm', settings.reducedMotion); };
+  apply();
 
-  const tools = el('div', { class: 'tools' });
-  const timeButton = el('button', { type: 'button' }, time === 'night' ? text.test.day : text.test.night);
-  timeButton.addEventListener('click', () => {
-    time = time === 'night' ? 'day' : 'night';
-    timeButton.textContent = time === 'night' ? text.test.day : text.test.night;
-    light();
-  });
-  tools.append(timeButton);
-  if (flea) {
-    const f = flea;
-    let face = 1;
-    const faceButton = el('button', { type: 'button', 'aria-label': text.test.faces }, text.test.face[FACES[face]!]);
-    faceButton.addEventListener('click', () => {
-      face = (face + 1) % FACES.length;
-      f.setFace(FACES[face]!);
-      faceButton.textContent = text.test.face[FACES[face]!];
-    });
-    tools.append(faceButton);
-    const hint = el('p', { class: 'hint' }, matchMedia('(pointer: coarse)').matches ? text.test.hint : `${text.test.hint} ${text.test.hintKeys}`);
-    document.body.append(hint);
-    if (test) test.onHop = () => hint.classList.add('gone');
-  }
-  document.body.append(tools);
+  const home = el('button', { type: 'button', class: 'home', 'aria-label': text.ui.home }, icon('home'));
+  home.hidden = true;
+  home.addEventListener('click', () => { void sure(text.ui.leaveSure, text.ui.leave, text.ui.stay).then((ok) => { if (ok) game.chapters(); }); });
+  document.body.append(home);
+  game.onChapter = (n) => { home.hidden = n === 0; };
   settingsPanel(document.body, settings, (s, key) => {
-    applySettings();
-    if (key === 'graphics') { engine.setQuality(s.graphics); engine.gfx.prepareScene(engine.scene); room.afterPrepare(); light(); }
+    apply();
+    if (key === 'graphics') { engine.setQuality(s.graphics); world.setTime(world.time); }
+    if (key === 'reducedMotion') world.setTime(world.time);
     if (key === 'music') music.setOn(s.music);
+    if (key === 'sounds') sounds.setOn(s.sounds);
   });
-  const stats = el('p', { class: 'stats' });
-  document.body.append(stats);
-  let tick = 0;
-  addEventListener('pointerup', () => music.unlock());
-  addEventListener('keyup', () => music.unlock());
+  const wake = (): void => { music.unlock(); sounds.unlock(); };
+  addEventListener('pointerup', wake); addEventListener('keyup', wake);
 
-  engine.each((dt) => {
-    room.update(dt);
-    test?.update(dt);
-    flea?.update(dt);
-    if ((tick += dt) > 0.5) {
-      tick = 0;
-      const i = engine.last;
-      stats.textContent = `${Math.round(engine.fps)} fps, ${engine.level}, ${Math.round(i.triangles / 1000)}k, ${i.calls} calls`;
-    }
-  });
   engine.start();
-  loading.classList.add('done');
-  setTimeout(() => loading.remove(), 700);
-  if (params.has('debug')) Object.assign(window, { __game: { engine, room, flea, test, setTime: (t: TimeOfDay) => { time = t; light(); } } });
-}
+  const first = world.load({ flea: true, sets: ['house', 'market', 'burial', 'yard'] });
+  first.then(() => {
+    const n = Number(params.get('chapter'));
+    if (params.has('debug') && n) game.play(n); else game.title();
+    setTimeout(() => { loading.classList.add('done'); setTimeout(() => loading.remove(), 700); }, 250);
+  }, (e: unknown) => { console.error(e); status.textContent = text.loadError; });
 
-start().catch((e: unknown) => {
-  console.error(e);
-  status.textContent = text.loadError;
-});
+  if (params.has('debug')) {
+    engine.pace = Number(params.get('pace')) || 1;
+    const stats = el('p', { class: 'stats' });
+    document.body.append(stats);
+    setInterval(() => { stats.textContent = `${Math.round(engine.fps)} fps, ${engine.level}, ${Math.round(engine.last.triangles / 1000)}k, ${engine.last.calls} calls`; }, 500);
+    Object.assign(window, { __game: { engine, world, dir, game, settings } });
+  }
+}
+start();
+if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // A second visit works with no internet. The big files wait until the first screen is up.
+  void navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then((r) => { setTimeout(() => r.active?.postMessage('rest'), 6000); }).catch(() => undefined);
+}

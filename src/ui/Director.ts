@@ -25,6 +25,7 @@ export class Director {
   private readonly veil = el('div', { class: 'veil' });
   private readonly rejects = new Set<(e: Error) => void>();
   private live: { spot: Spot; node: HTMLElement }[] = [];
+  private fixed: { at: Vector3; node: HTMLElement }[] = [];
   private timers: { left: number; go: () => void }[] = [];
   private lastCard = '';
   progress!: Progress;
@@ -40,8 +41,8 @@ export class Director {
     const e = new Left('left');
     for (const r of [...this.rejects]) r(e);
     this.rejects.clear(); this.timers = [];
-    this.foot.replaceChildren(); this.side.replaceChildren(); this.spotBox.replaceChildren(); this.live = [];
-    this.goal(''); this.root.querySelectorAll('.card-back').forEach((n) => n.remove());
+    this.foot.replaceChildren(); this.side.replaceChildren(); this.spotBox.replaceChildren(); this.live = []; this.fixed = [];
+    this.goal(''); this.veil.classList.remove('on'); this.root.querySelectorAll('.card-back').forEach((n) => n.remove());
   }
   private until<T>(start: (done: (v: T) => void) => void): Promise<T> {
     return new Promise<T>((res, rej) => {
@@ -88,15 +89,22 @@ export class Director {
     this.world.sounds.play('tap');
   }
 
+  /** Small signs that only need to be read. They stay exactly on their spot. */
+  tags(list: readonly { text: string; at: Vector3 }[]): () => void {
+    const mine = list.map((t) => ({ at: t.at, node: el('span', { class: 'bell-tag' }, t.text) }));
+    this.fixed.push(...mine); this.spotBox.prepend(...mine.map((m) => m.node));
+    return () => { mine.forEach((m) => m.node.remove()); this.fixed = this.fixed.filter((x) => !mine.includes(x)); };
+  }
+
   /** Labels fixed to things in the scene. Returns a way to take them away. */
-  spots(list: readonly Spot[], pick: (id: string) => void): { close(): void; drop(id: string): void } {
+  spots(list: readonly Spot[], pick: (id: string) => void, focus = true, kind = ''): { close(): void; drop(id: string): void } {
     const mine = list.map((spot) => {
-      const node = el('button', { type: 'button', class: 'spot', 'data-id': spot.id }, ...(spot.icon ? [icon(spot.icon, 22)] : []), el('span', {}, spot.label));
+      const node = el('button', { type: 'button', class: `spot ${kind}`, 'data-id': spot.id }, ...(spot.icon ? [icon(spot.icon, 22)] : []), el('span', {}, spot.label));
       node.addEventListener('click', () => { this.world.sounds.play('tap'); pick(spot.id); });
       return { spot, node };
     });
     this.live.push(...mine); this.spotBox.append(...mine.map((m) => m.node)); this.placeSpots();
-    this.focus(mine[0]?.node);
+    if (focus) this.focus(mine[0]?.node);
     const drop = (m: (typeof mine)[number]): void => { m.node.remove(); this.live = this.live.filter((x) => x !== m); };
     return { close: () => mine.forEach(drop), drop: (id) => mine.filter((m) => m.spot.id === id).forEach(drop) };
   }
@@ -188,7 +196,9 @@ export class Director {
   }
   /** Follows the things in the scene, keeps labels on screen, and nudges them apart. */
   private placeSpots(): void {
+    for (const f of this.fixed) { const p = this.world.onScreen(f.at); f.node.style.visibility = p ? 'visible' : 'hidden'; if (p) f.node.style.transform = `translate(${(p.x - f.node.offsetWidth / 2).toFixed(1)}px, ${(p.y - f.node.offsetHeight / 2).toFixed(1)}px)`; }
     if (!this.live.length) return;
+    const panel = this.side.firstElementChild?.getBoundingClientRect();
     const W = this.root.clientWidth, H = this.root.clientHeight, boxes: { x: number; y: number; w: number; h: number; node: HTMLElement }[] = [];
     const floor = this.foot.firstElementChild ? this.foot.getBoundingClientRect().top - 6 : H - 14;
     for (const { spot, node } of this.live) {
@@ -205,6 +215,8 @@ export class Director {
       const s = b.y >= a.y ? 1 : -1; a.y -= (s * dy) / 2; b.y += (s * dy) / 2;
       a.y = Math.max(a.h / 2 + 62, a.y); b.y = Math.min(floor - b.h / 2, b.y);
     }
+    // Nothing may hide behind the panel at the side.
+    if (panel) for (const b of boxes) if (b.x + b.w / 2 > panel.left - 6 && b.y - b.h / 2 < panel.bottom + 6) { const down = panel.bottom + 6 + b.h / 2, left = panel.left - 6 - b.w / 2; if (down - b.y < b.x - left && down < floor - b.h / 2) b.y = down; else b.x = Math.max(b.w / 2 + 6, left); }
     for (const b of boxes) b.node.style.transform = `translate(${(b.x - b.w / 2).toFixed(1)}px, ${(b.y - b.h / 2).toFixed(1)}px)`;
   }
 }

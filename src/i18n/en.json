@@ -41,7 +41,8 @@
   "truthsNow": "Truths worked out",
   "story": "The story so far",
   "openChart": "Signs found",
-  "menu": "Menu"
+  "menu": "Menu",
+  "close3d": "Close"
  },
  "chapters": [
   {
@@ -160,7 +161,7 @@
  },
  "ship": {
   "hint": "Drag back from anywhere, then let go to hop. Or tap a label.",
-  "hintKeys": "Keys: left and right arrows turn, hold Space, let go to hop.",
+  "hintKeys": "Keys: point with the arrows, hold Space, let go to hop.",
   "hello": "That's me. A real flea is smaller than a grain of rice, but I wanted you to see my face.",
   "goals": {
    "steppe": "Hop onto the cloth",
@@ -206,7 +207,9 @@
    "right": "Right shoulder",
    "hood": "Hood"
   },
-  "mapNext": "Sail on"
+  "mapNext": "Sail on",
+  "open": "1346. A ship is loading in a port on the Black Sea, and somebody small is looking for a lift.",
+  "again": "Hop again"
  },
  "map": {
   "title": "The way to Dorset",
@@ -234,7 +237,7 @@
   "key": "The key",
   "hopLine": "Moving dots: a flea hopped across",
   "touchLine": "Thin plain line: they only touched",
-  "bell": "bell",
+  "bell": "Bell number: when they met",
   "find": "You are itching. Follow the moving dots backwards. Who gave you the flea?",
   "find2": "And who gave it to {name}?",
   "right": {
@@ -262,7 +265,9 @@
   "card": {
    "title": "Nobody could see it",
    "text": "No one in 1348 knew about germs. The first people to see tiny living things through a lens lived more than 300 years later. The plague germ itself was found in 1894."
-  }
+  },
+  "nightLook": "Tap the person who gave it",
+  "back": "Follow it back"
  },
  "visit": {
   "summons": "Sir Ranulf's house has fallen sick, so he has paid for a physician. He also orders you to visit a village family.",
@@ -347,7 +352,18 @@
   "toadCard": {
    "title": "About that toad",
    "text": "The dried toad cure is linked to Paracelsus, who lived in the 1500s, so it may be later than 1348. The live chicken is older. It came from medical books, and may have been written about more than it was tried."
-  }
+  },
+  "house2": "Next door.",
+  "house3": "The last house.",
+  "start": "Hob is Walter's friend, and he is very ill.",
+  "steps": {
+   "door": "At the door",
+   "examine": "Examine",
+   "treat": "Treat"
+  },
+  "lookAt": "Look at {name}'s {place}",
+  "noBoil": "No boils",
+  "bill": "Who can afford a physician? Next time, send for Maud. She lives here."
  },
  "places": {
   "forehead": "Forehead",
@@ -479,7 +495,17 @@
   },
   "night": "Night again. Let's see how your two ideas went.",
   "nightNext": "And the other one",
-  "end": "Four ideas, two plans, and I'm still not on the list. Although one of you is getting warm."
+  "end": "Four ideas, two plans, and I'm still not on the list. Although one of you is getting warm.",
+  "rumour": "I hear that across the sea they are blaming their own neighbours. That is what fear does.",
+  "marchers": "Others march from town to town, and the crowds follow.",
+  "catch": "And the cats and dogs? Somebody always blames the animals.",
+  "voiceNames": {
+   "god": "God is angry",
+   "planets": "The planets",
+   "air": "Bad air",
+   "catching": "Catching it"
+  },
+  "who1": "Father Simon"
  },
  "voices": {
   "god": {
@@ -563,7 +589,7 @@
   "cart": [
    "The cart comes. One wrapped body.",
    "The cart comes again before you have rested.",
-   "Again the cart. Your master takes off his hat."
+   "Again the cart. Your master bows his head."
   ],
   "dark": "It is too dark to dig. The last grave must stay as it is.",
   "gloves": {
@@ -586,7 +612,10 @@
   "careCard": {
    "title": "Buried with care",
    "text": "Films often show bodies thrown into heaps. Digs at East Smithfield in London and at Thornton Abbey in Lincolnshire found many plague burials laid in neat rows. Even then, people tried to look after their dead."
-  }
+  },
+  "dig": "Dig",
+  "names1": "Rest in peace, {names}.",
+  "nightLine": "Night comes. You sleep badly."
  },
  "field": {
   "open": "Harvest, 1350. The corn is ripe. Last time there were twenty of you in this field. Today there are two.",
@@ -641,8 +670,8 @@
   "wallWords": [
    [
     "We who are left",
-    "In the year 1350",
-    "Remember us"
+    "We of this village",
+    "The last of us"
    ],
    [
     "were few and afraid",
@@ -659,7 +688,9 @@
   "wallCard": {
    "title": "The writing at Ashwell",
    "text": "This really happened. On the tower wall of St Mary's Church in Ashwell, Hertfordshire, someone scratched words in Latin about the plague of 1350 and the few people left alive. You can still see them today."
-  }
+  },
+  "reapers": "Strips brought in",
+  "wageTitle": "Your wage"
  },
  "consequences": {
   "harvest": {

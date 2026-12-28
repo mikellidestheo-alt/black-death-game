@@ -28,7 +28,7 @@ export const POSES = {
   lean: { ...A, spine: [16, 0, 0], head: [-8, 0, 0], upperL: [-46, -8, -8], upperR: [-46, 8, 8], lowerL: [-52, -26, 0], lowerR: [-52, 26, 0] },
   sit: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-26, 0, -12], upperR: [-26, 0, 12], lowerL: [-46, -14, 0], lowerR: [-46, 14, 0], spine: [8, 0, 0] },
   lie: { upperL: [-6, 0, -12], upperR: [-6, 0, 12], lowerL: [-18, -14, 0], lowerR: [-18, 14, 0], head: [14, 0, 0], spine: [5, 0, 0] },
-  liftArm: { upperL: [-20, 0, 112], lowerL: [-30, 0, 0], upperR: [-6, 0, 12], lowerR: [-18, 14, 0], head: [12, -26, 0], spine: [5, 0, 0] },
+  liftArm: { upperR: [-16, 0, -122], lowerR: [-62, 0, -20], upperL: [-6, 0, -12], lowerL: [-18, -14, 0], head: [12, -30, 0], spine: [5, 0, 0] },
   dig: { spine: [26, 0, 0], chest: [10, 8, 0], upperL: [-48, -10, -10], upperR: [-34, 14, 12], lowerL: [-44, -14, 0], lowerR: [-66, 20, 0], thighR: [-26, 0, 0], shinR: [28, 0, 0], thighL: [4, 0, 0], shinL: [10, 0, 0] },
   hatOff: { ...A, head: [24, 0, 0], spine: [8, 0, 0], upperL: [-24, -14, -8], upperR: [-24, 14, 8], lowerL: [-62, -34, 0], lowerR: [-62, 34, 0] },
   cheer: { ...A, upperL: [-150, 0, 14], upperR: [-150, 0, -14], lowerL: [-20, 0, 0], lowerR: [-20, 0, 0] },
@@ -43,6 +43,7 @@ export class Actor extends Rigged {
   /** What they are doing on top of the pose. */
   busy: 'none' | 'talking' | 'coughing' | 'shivering' | 'digging' | 'scratching' | 'reaping' = 'none';
   still = false;
+  asleep = false;
   private target: { to: Vector3; speed: number; done: () => void } | null = null;
   private stride = 0;
   private gaze: Object3D | Vector3 | null = null;
@@ -65,7 +66,7 @@ export class Actor extends Rigged {
     this.shadow.visible = false;
     return this.strike('lie', true);
   }
-  standUp(): this { this.body.rotation.x = 0; this.body.position.set(0, 0, 0); this.shadow.visible = true; this.target = null; this.busy = 'none'; this.gaze = null; this.setFace('plain'); return this.strike('stand', true); }
+  standUp(): this { this.body.rotation.x = 0; this.body.position.set(0, 0, 0); this.shadow.visible = true; this.target = null; this.busy = 'none'; this.gaze = null; this.asleep = false; this.setFace('plain'); return this.strike('stand', true); }
   sitAt(x: number, z: number, facing: number, seat = 0.44): this { this.standUp().place(x, z, facing); this.body.position.y = seat - 1.98 * UNIT + 0.12; return this.strike('sit', true); }
 
   walk(x: number, z: number, speed = 1.35): Promise<void> {
@@ -124,7 +125,7 @@ export class Actor extends Rigged {
     if (this.busy !== 'coughing' && this.face !== 'cough') this.morph('cough', 0);
     this.blinkIn -= dt;
     if (this.blinkIn < 0) this.blinkIn = 2 + Math.random() * 4;
-    this.morph('blink', this.blinkIn < 0.13 ? 1 : 0);
+    this.morph('blink', this.asleep || this.blinkIn < 0.13 ? 1 : 0);
 
     // Head and eyes follow what they are looking at.
     let yaw = 0, pitch = 0;

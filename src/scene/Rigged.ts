@@ -31,8 +31,8 @@ function dress(m: MeshStandardMaterial, skin: SkinLook): void {
           float skinMask = texelMetalness.b;
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.62, 0.52), skinMask * uFlush);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * vec3(1.02, 1.08, 0.96), skinMask * uPale);
-          if (uRash > 0.0) { float sp = spots(vRest * 26.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.03, 0.05), skinMask * uRash * smoothstep(0.16, 0.05, sp));
+          if (uRash > 0.0) { float sp = spots(vRest * 15.0 + 0.6 * sin(vRest.yzx * 9.0));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.03, 0.05), skinMask * uRash * smoothstep(0.15, 0.03, sp) * 0.9);
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.01, 0.03), skinMask * uRash * smoothstep(0.05, 0.015, sp)); }
           roughnessFactor = mix(roughnessFactor, 0.30, skinMask * uFlush * 0.8);
         #endif`)

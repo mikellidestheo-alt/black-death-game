@@ -217,9 +217,9 @@ export function blades(count: number, spot: (i: number) => [number, number, numb
   const r = seeded(count + 7);
   for (let i = 0; i < (ears ? 7 : 6); i++) {
     const h = tall * (0.7 + r() * 0.45), lean = (r() - 0.5) * 0.35, t = r() * 6.3, d = r() * tall * (ears ? 0.16 : 0.22);
-    const g = new ConeGeometry(tall * (ears ? 0.012 : 0.03), h, 3, 1).translate(0, h / 2, 0);
+    const g = new ConeGeometry(tall * (ears ? 0.012 : 0.03), h, 3, 1, true).translate(0, h / 2, 0);
     parts.push(g.applyMatrix4(xf(Math.cos(t) * d, 0, Math.sin(t) * d, lean, r() * 6, lean)));
-    if (ears) parts.push(new ConeGeometry(tall * 0.045, tall * 0.24, 5, 1).translate(0, h + tall * 0.04, 0).applyMatrix4(xf(Math.cos(t) * d, 0, Math.sin(t) * d, lean, r() * 6, lean)));
+    if (ears) parts.push(new ConeGeometry(tall * 0.045, tall * 0.24, 5, 1, true).translate(0, h + tall * 0.04, 0).applyMatrix4(xf(Math.cos(t) * d, 0, Math.sin(t) * d, lean, r() * 6, lean)));
   }
   const m = new InstancedMesh(mergeGeometries(parts), new MeshStandardMaterial({ color, roughness: 0.95 }), count);
   const o = new Object3D();

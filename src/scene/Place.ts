@@ -1,6 +1,4 @@
-import {
-  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Points, PointsMaterial, ShaderMaterial, SphereGeometry, Vector3, type Scene,
-} from 'three';
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, Fog, Group, HemisphereLight, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Points, PointsMaterial, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, type Scene } from 'three';
 import type { Mood } from '../core/Graphics';
 import { skin } from './build';
 import { fitSun, type TimeOfDay } from './look';
@@ -11,7 +9,7 @@ export interface Light { sky: string; earth: string; fill: number; sun: string; 
 
 const mood = (exposure: number, shadowTint: Mood['shadowTint'], highlightTint: Mood['highlightTint'], vignette: number, bloom: number): Mood => ({ exposure, shadowTint, highlightTint, vignette, bloom });
 export const OUTDOOR: Record<TimeOfDay, Light> = {
-  day: { sky: '#cfe4e6', earth: '#7a6a48', fill: 1.35, sun: '#ffe9c2', power: 3.1, from: [-6, 9, 6], key: '#ffe2b8', keyPower: 0.5, top: '#7fa9b8', low: '#f0e3c0', fog: [18, 95], stars: 0, glow: 0.05, mood: mood(1.0, [0.95, 1, 1.05], [1.06, 1.02, 0.94], 0.2, 0.16) },
+  day: { sky: '#cfe4e6', earth: '#7a6a48', fill: 1.45, sun: '#ffe8c0', power: 3.9, from: [-6, 9, 6], key: '#ffe2b8', keyPower: 0.5, top: '#5f9bb8', low: '#f3dfb2', fog: [18, 95], stars: 0, glow: 0.05, mood: mood(1.12, [0.95, 1, 1.04], [1.07, 1.02, 0.93], 0.2, 0.16) },
   night: { sky: '#3f7f86', earth: '#1d2a2a', fill: 1.15, sun: '#86d6d8', power: 1.5, from: [5, 8, -3], key: '#7fb8b8', keyPower: 0.55, top: '#0b1f27', low: '#2b6468', fog: [8, 58], stars: 1, glow: 2.4, mood: mood(1.18, [0.86, 1, 1.08], [1.1, 1, 0.86], 0.32, 0.36) },
   dusk: { sky: '#7f9296', earth: '#4a3526', fill: 1.0, sun: '#ff9f5a', power: 2.3, from: [7, 3.2, -8], key: '#a8bcc0', keyPower: 0.75, top: '#2d454d', low: '#e39a55', fog: [12, 70], stars: 0.15, glow: 0.9, mood: mood(1.08, [0.9, 0.98, 1.06], [1.1, 1, 0.88], 0.3, 0.26) },
 };
@@ -81,16 +79,14 @@ export abstract class Outdoor extends Place {
 export class Flame {
   readonly group = new Group();
   private readonly tongue: Mesh;
-  private readonly halo: Mesh;
+  private readonly halo: Sprite;
   readonly light: PointLight | null;
   private t = Math.random() * 9;
   constructor(size: number, power = 0, range = 7, color = '#ffae5e') {
-    this.tongue = new Mesh(new SphereGeometry(size, 10, 10), new MeshBasicMaterial({ color: '#ffd28a' }));
-    this.halo = new Mesh(new SphereGeometry(size * 3.6, 14, 12), new ShaderMaterial({
-      transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { c: { value: new Color(color) } },
-      vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
-      fragmentShader: 'uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float f = max(dot(normalize(n), normalize(v)), 0.0); gl_FragColor = vec4(c, pow(f, 3.5) * 0.42); }',
-    }));
+    // A pointed flame with a soft glow round it, never a ball of light.
+    this.tongue = new Mesh(new LatheGeometry([[0, -0.95], [0.62, -0.6], [0.8, -0.1], [0.55, 0.55], [0.22, 1.15], [0, 1.7]].map(([x, y]) => new Vector2(x! * size, y! * size)), 12), new MeshBasicMaterial({ color: '#ffc46e' }));
+    this.halo = new Sprite(new SpriteMaterial({ map: soft(), color, transparent: true, opacity: 0.32, depthWrite: false, blending: AdditiveBlending }));
+    this.halo.scale.setScalar(size * 9);
     this.group.add(this.tongue, this.halo);
     this.light = power ? new PointLight(color, power, range, 1.7) : null;
     if (this.light) { this.light.position.y = size * 2; this.light.userData['power'] = power; this.group.add(this.light); }
@@ -98,10 +94,18 @@ export class Flame {
   update(dt: number): void {
     this.t += dt;
     const f = 0.9 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17.3 + 1);
-    this.tongue.scale.set(0.62, 1.7 * f, 0.62);
+    this.tongue.scale.set(0.72, 1.15 * f, 0.72);
     if (this.light) this.light.intensity = (this.light.userData['power'] as number) * f;
   }
 }
+
+let puff: CanvasTexture | null = null;
+const soft = (): CanvasTexture => {
+  if (puff) return puff;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  f.addColorStop(0, 'rgba(255,255,255,1)'); f.addColorStop(0.5, 'rgba(255,255,255,.5)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 64, 64);
+  return (puff = new CanvasTexture(c));
+};
 
 /** Little drifting specks: sparks, dust, rain or smoke. */
 export class Specks {
@@ -111,7 +115,7 @@ export class Specks {
     this.seed = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) this.seed[i] = (i * 0.61803 + Math.sin(i * 12.9) * 0.5 + 1) % 1;
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
-    this.points = new Points(g, new PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false, ...(glow ? { blending: AdditiveBlending } : {}) }));
+    this.points = new Points(g, new PointsMaterial({ map: soft(), color, size, transparent: true, opacity, depthWrite: false, ...(glow ? { blending: AdditiveBlending } : {}) }));
     this.points.frustumCulled = false;
   }
   update(t: number): void {

@@ -9,11 +9,11 @@ const s = MathUtils.smoothstep;
 const wave = (x: number, z: number): number => Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09) + 0.5 * Math.sin(x * 0.23 + z * 0.17);
 type RGB = [number, number, number];
 const lerp = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const GRASS: RGB = [0.24, 0.30, 0.10], GRASS2: RGB = [0.36, 0.38, 0.14], MUD: RGB = [0.27, 0.19, 0.11], CORN: RGB = [0.62, 0.46, 0.17], CHALK: RGB = [0.78, 0.76, 0.66];
+const GRASS: RGB = [0.25, 0.36, 0.09], GRASS2: RGB = [0.40, 0.44, 0.13], MUD: RGB = [0.36, 0.25, 0.14], CORN: RGB = [0.62, 0.46, 0.17], CHALK: RGB = [0.78, 0.76, 0.66];
 
 /** Rolling Dorset downs with a patchwork of fields, starting beyond the flat middle. */
 function downs(flat: number, path: (x: number, z: number) => number, tone: RGB = GRASS): Mesh {
-  return land(150, 120, (x, z) => {
+  return land(150, 96, (x, z) => {
     const d = Math.hypot(x, z + 4), out = s(d, flat, flat + 45);
     const y = out * (6.5 + wave(x, z) * 4.5) + (d > 3 ? wave(x * 5, z * 5) * 0.04 : 0);
     const cell = Math.floor(x / 11 + Math.sin(z * 0.05)) * 7 + Math.floor(z / 9 + Math.sin(x * 0.07)) * 13, k = (((cell * 0.618) % 1) + 1) % 1;
@@ -76,7 +76,7 @@ function woods(clumps: [number, number, number][]): Group {
   const g = new Group(), r = seeded(77), o = new Object3D();
   const spots: [number, number, number][] = [];
   for (const [x, z, n] of clumps) for (let i = 0; i < n; i++) spots.push([x + (r() - 0.5) * 9, z + (r() - 0.5) * 7, 0.8 + r() * 0.7]);
-  const geo = new IcosahedronGeometry(1, 3), p = geo.getAttribute('position');
+  const geo = new IcosahedronGeometry(1, 2), p = geo.getAttribute('position');
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.13 * Math.sin(x * 7 + y * 5) * Math.cos(z * 6 - y * 4) + 0.06 * Math.sin(x * 17) * Math.sin(y * 15 + z * 13); p.setXYZ(i, x * n, y * n * 0.92, z * n); }
   geo.computeVertexNormals();
   const crowns = new InstancedMesh(geo, skin('leaf'), spots.length * 3), trunks = new InstancedMesh(new CylinderGeometry(0.1, 0.17, 2.4, 6), skin('bark'), spots.length), c = new Color();
@@ -85,7 +85,7 @@ function woods(clumps: [number, number, number][]): Group {
     o.rotation.set(0, r() * 6, 0); o.position.set(x, y + 1.2 * k, z); o.scale.setScalar(k); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix);
     for (let j = 0; j < 3; j++) { o.position.set(x + (r() - 0.5) * 1.5 * k, y + (2.6 + r() * 1.3) * k, z + (r() - 0.5) * 1.5 * k); o.scale.setScalar((1.0 + r() * 0.6) * k); o.updateMatrix(); crowns.setMatrixAt(i * 3 + j, o.matrix); crowns.setColorAt(i * 3 + j, c.setHSL(0.24 + r() * 0.05, 0.3, 0.42 + r() * 0.25)); }
   });
-  crowns.castShadow = crowns.receiveShadow = true;
+  crowns.receiveShadow = true;
   crowns.frustumCulled = trunks.frustumCulled = false;
   g.add(crowns, trunks);
   return g;
@@ -137,7 +137,7 @@ export class PitField extends Outdoor {
   }
   /** Feet down to a floor that sinks as you dig. */
   setDepth(i: number, feet: number): void {
-    const g = this.graves[i]!; g.floor.position.y = -0.03 - feet * 0.3; g.body.position.y = g.floor.position.y + 0.06;
+    const g = this.graves[i]!; g.floor.position.y = -0.03 - feet * 0.19; g.body.position.y = g.floor.position.y + 0.06;
     g.heap.scale.setScalar(Math.max(0.01, Math.min(1, 0.35 + feet * 0.11) * (feet > 0.05 ? 1 : 0.01)));
   }
   protected override lights(t: TimeOfDay): Light { const l = OUTDOOR[t]; return t === 'night' ? { ...l, fog: [7, 46], fill: 0.9 } : { ...l, fog: [9, 60] }; }
@@ -190,7 +190,7 @@ export class CornField extends Outdoor {
       this.strips.push({ group, corn, sheaves, centre: new Vector3(x, 0.6, z), state: 'ripe' });
     }
     // More corn, further off, that nobody will reach.
-    this.group.add(blades(900, () => { const a = (r() - 0.5) * 2.5; const d = 10 + r() * 14; return [Math.sin(a) * d, s(d, 14, 59) * 2 - 0.05, -2 - Math.cos(a) * d, 0.9 + r() * 0.4]; }, 1.05, '#c2963f', true));
+    this.group.add(blades(620, () => { const a = (r() - 0.5) * 2.5; const d = 10 + r() * 14; return [Math.sin(a) * d, s(d, 14, 59) * 2 - 0.05, -2 - Math.cos(a) * d, 0.9 + r() * 0.4]; }, 1.05, '#c2963f', true));
     const k = new Kit();
     cottage(k, -10.5, -13, 0.5, 5.4, 3.9, 11, true); cottage(k, 10.6, -14, -0.45, 5.4, 3.9, 12, true); cottage(k, 1.5, -26, 0.1, 5, 3.6, 13, true);
     church(k, -7, -36, 0.4, 1);

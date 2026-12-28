@@ -28,13 +28,17 @@ export function loadSet(set: SetName, renderer: WebGLRenderer): Promise<void> {
   return p;
 }
 
+const NO_SHADOW: ReadonlySet<string> = new Set(['apples', 'cloth', 'bread', 'mug', 'herbs', 'lantern', 'sheaf']);
+
 /** A fresh copy of a prop, sharing its shape and textures with every other copy. */
 export function prop(name: PropName, x = 0, y = 0, z = 0, turn = 0, size = 1): Group {
   const o = store.get(name);
   if (!o) throw new Error(`prop not loaded: ${name}`);
   const g = new Group();
   const c = o.clone();
-  c.traverse((m) => { if (m instanceof Mesh) m.castShadow = m.receiveShadow = true; });
+  // Small things on a table cost as much shadow work as a cottage and nobody can see it.
+  const cast = !NO_SHADOW.has(name);
+  c.traverse((m) => { if (m instanceof Mesh) { m.castShadow = cast; m.receiveShadow = true; } });
   const s = new Group();
   s.add(c); s.scale.setScalar(UNIT * size);
   g.add(s);

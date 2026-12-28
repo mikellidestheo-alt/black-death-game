@@ -57,11 +57,12 @@ export class Sickroom extends Place {
 function cover(): Mesh {
   const g = new PlaneGeometry(1, 1, 26, 26), p = g.getAttribute('position'), uv = g.getAttribute('uv') as BufferAttribute;
   for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) * 2, v = p.getY(i) + 0.5; // u across the bed, v from waist to feet
-    const over = Math.max(0, Math.abs(u) - 0.78), x = Math.sign(u) * Math.min(Math.abs(u), 0.78 + over * 0.12) * 0.72;
-    const lying = 0.21 * Math.exp(-((x * 2.7) ** 2)) * (1 - v * 0.28) + (v > 0.86 ? 0.10 * Math.exp(-(((x) * 4) ** 2)) : 0);
-    const y = 1.92 * UNIT + 0.02 + lying - over * 1.9 + Math.sin(u * 9 + v * 5) * 0.012 + Math.sin(v * 13 + u * 3) * 0.012;
-    p.setXYZ(i, x, y, -0.02 + v * 0.96); uv.setXY(i, u * 0.9, v * 1.1);
+    const u = p.getX(i) * 2, v = p.getY(i) + 0.5; // u across the bed, v from waist to ankles
+    const over = Math.max(0, Math.abs(u) - 0.8), x = Math.sign(u) * Math.min(Math.abs(u), 0.8 + over * 0.12) * 0.7;
+    const mound = 1 - Math.min(1, Math.max(0, (Math.abs(x) - 0.33) / 0.14)), legs = mound * mound * (3 - 2 * mound);
+    const lying = legs * (0.43 - v * 0.12 - 0.05 * Math.exp(-((x * 14) ** 2)) * v);
+    const y = 1.92 * UNIT + 0.03 + lying - over * 1.8 + (Math.sin(u * 9 + v * 5) + Math.sin(v * 13 + u * 3)) * 0.011;
+    p.setXYZ(i, x, y, 0.2 + v * 0.6); uv.setXY(i, u * 0.9, v * 1.1);
   }
   g.computeVertexNormals();
   const m = new Mesh(g, skin('wool').clone()); (m.material as MeshStandardMaterial).side = 2;
@@ -233,9 +234,9 @@ export class ChurchWall extends Place {
 
 /** A swollen, glossy, ridiculous boil: picture 22's shapes, on a person instead of the flea. */
 export function boil(size: number): Group {
-  const g = new Group(), skinMat = new MeshStandardMaterial({ color: '#a03038', roughness: 0.2 }), tip = new MeshStandardMaterial({ color: '#d8b04a', roughness: 0.12, emissive: '#3a2404' });
+  const g = new Group(), skinMat = new MeshStandardMaterial({ color: '#7c2630', roughness: 0.26 }), tip = new MeshStandardMaterial({ color: '#b8963e', roughness: 0.2 });
   const lump = (r: number, x: number, y: number, z: number, m: MeshStandardMaterial, flat = 0.72): void => { const s = new Mesh(new SphereGeometry(r, 18, 14), m); s.position.set(x, y, z); s.scale.z = flat; s.castShadow = true; g.add(s); };
-  lump(size, 0, 0, 0, skinMat); lump(size * 0.34, size * 0.08, size * 0.12, size * 0.56, tip); lump(size * 0.44, -size * 0.82, -size * 0.3, 0, skinMat); lump(size * 0.16, -size * 0.84, -size * 0.27, size * 0.27, tip); lump(size * 0.36, size * 0.7, -size * 0.55, 0, skinMat);
+  lump(size, 0, 0, 0, skinMat, 0.6); lump(size * 0.34, size * 0.08, size * 0.12, size * 0.56, tip); lump(size * 0.44, -size * 0.82, -size * 0.3, 0, skinMat); lump(size * 0.16, -size * 0.84, -size * 0.27, size * 0.27, tip); lump(size * 0.36, size * 0.7, -size * 0.55, 0, skinMat);
   const ring = new Mesh(new TorusGeometry(size * 0.98, size * 0.16, 8, 26), new MeshStandardMaterial({ color: '#7a2030', roughness: 0.35 })); ring.scale.z = 0.5; g.add(ring);
   return g;
 }
