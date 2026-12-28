@@ -1,0 +1,59 @@
+@import '@fontsource/grenze-gotisch/latin-600.css';
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+
+/* Colours come from the sickroom pictures: moonlit teal, plaster, candle, oak. */
+:root {
+  --moon: #14302f;
+  --moon-2: #204846;
+  --plaster: #f0e2c4;
+  --plaster-dim: #c9bb9c;
+  --candle: #f3b153;
+  --oak: #2a1a11;
+  --text: 1.125rem;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--oak); color: var(--plaster); font: 400 var(--text)/1.35 'Alegreya Sans', sans-serif; overscroll-behavior: none; }
+body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.large { --text: 1.4rem; }
+#stage { position: absolute; inset: 0; touch-action: none; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+button, select { font: inherit; color: inherit; min-height: 48px; min-width: 48px; border: 0; border-radius: 10px; background: var(--moon); cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--candle); outline-offset: 3px; }
+h1, h2 { font: 600 2.4rem/1.05 'Grenze Gotisch', 'Alegreya Sans', serif; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.9rem; }
+
+.loading { position: absolute; inset: 0; display: grid; align-content: end; gap: .5rem; padding: 6vh 6vw; background: linear-gradient(#0d1f1e33, #0d1f1ee6), var(--moon) center/cover; transition: opacity .5s; }
+.loading p { margin: 0; max-width: 34rem; }
+.loading.done { opacity: 0; pointer-events: none; }
+
+.corner { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); display: grid; place-items: center; }
+.hint { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(34rem, calc(100vw - 32px)); margin: 0; padding: .55rem 1rem; background: #14302fe8; border-radius: 10px; text-align: center; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+.tools { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 96px); }
+.tools button, .tools select { padding: 0 1rem; }
+.stats { position: absolute; left: 12px; bottom: 12px; margin: 0; font-variant-numeric: tabular-nums; font-size: 1rem; background: #14302fcc; padding: 2px 8px; border-radius: 6px; pointer-events: none; }
+
+.settings { width: min(26rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 14px; padding: 1.1rem 1.3rem 1.3rem; background: var(--moon); color: var(--plaster); box-shadow: 0 18px 50px #000a; }
+.settings::backdrop { background: #0a1514a8; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 52px; border-bottom: 1px solid var(--moon-2); cursor: pointer; }
+.row small { display: block; color: var(--plaster-dim); font-size: .85em; }
+.row input { appearance: none; flex: none; width: 58px; height: 32px; margin: 6px 0; border-radius: 16px; background: #0c1e1d; border: 2px solid var(--plaster-dim); position: relative; cursor: pointer; }
+.row input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--plaster-dim); transition: transform .15s; }
+.row input:checked { background: var(--candle); border-color: var(--candle); }
+.row input:checked::after { transform: translateX(26px); background: var(--oak); }
+.settings select { background: #0c1e1d; padding: 0 .8rem; }
+.plain { margin-top: 1rem; width: 100%; background: var(--candle); color: var(--oak); font-weight: 700; }
+
+@media (max-height: 500px), (max-width: 600px) {
+  :root { --text: 1rem; }
+  body.large { --text: 1.2rem; }
+  h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.45rem; }
+  button, select { min-height: 44px; min-width: 44px; }
+  .hint { bottom: calc(10px + env(safe-area-inset-bottom)); padding: .35rem .8rem; }
+  .settings { padding: .7rem 1rem 1rem; }
+  .row { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

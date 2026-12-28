@@ -1,0 +1,78 @@
+import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { Graphics } from './Graphics';
+import { LEVELS, Watchdog, detectDevice, startLevel, type Level } from './quality';
+import type { Quality } from './settings';
+
+/** Renderer, camera, quality level and frame loop. Knows nothing about the game. */
+export class Engine {
+  readonly renderer: WebGLRenderer;
+  readonly scene = new Scene();
+  readonly camera = new PerspectiveCamera(42, 1, 0.03, 60);
+  readonly gfx: Graphics;
+  level: Level;
+  fps = 60;
+  private quality: Quality;
+  private readonly dog = new Watchdog();
+  private readonly onFrame: ((dt: number) => void)[] = [];
+  /** Triangles and draw calls in the previous frame. */
+  last = { triangles: 0, calls: 0 };
+  private then = 0;
+  private readonly shot = new URLSearchParams(location.search).has('shot');
+
+  constructor(private readonly host: HTMLElement, quality: Quality) {
+    this.quality = quality;
+    this.level = startLevel(quality, detectDevice());
+    this.renderer = new WebGLRenderer({ antialias: new URLSearchParams(location.search).get('fx') === 'off', powerPreference: 'high-performance' });
+    this.renderer.autoClear = false;
+    this.renderer.info.autoReset = false;
+    host.append(this.renderer.domElement);
+    this.gfx = new Graphics(this.renderer, this.scene, this.camera, { tier: LEVELS[this.level].tier, governor: false });
+    new ResizeObserver(() => this.resize()).observe(host);
+    this.resize();
+  }
+
+  each(fn: (dt: number) => void): void { this.onFrame.push(fn); }
+
+  start(): void {
+    this.renderer.setAnimationLoop((now: number) => {
+      const real = this.then ? (now - this.then) / 1000 : 1 / 60;
+      this.then = now;
+      this.fps += (1 / Math.max(real, 0.001) - this.fps) * 0.05;
+      const dt = Math.min(real, 0.05);
+      const r = this.renderer.info.render;
+      this.last = { triangles: r.triangles, calls: r.calls };
+      this.renderer.info.reset();
+      for (const fn of this.onFrame) fn(dt);
+      this.gfx.render(dt);
+      if (this.quality === 'auto' && !this.shot) {
+        const next = this.dog.frame(real, this.level);
+        if (next !== this.level) this.setLevel(next);
+      }
+    });
+  }
+
+  setQuality(q: Quality): void {
+    this.quality = q;
+    this.dog.reset();
+    this.setLevel(startLevel(q, detectDevice()));
+  }
+
+  private setLevel(level: Level): void {
+    this.level = level;
+    this.gfx.setTier(LEVELS[level].tier);
+    this.resize();
+  }
+
+  private resize(): void {
+    const w = Math.max(1, this.host.clientWidth);
+    const h = Math.max(1, this.host.clientHeight);
+    const pr = Math.min(devicePixelRatio, LEVELS[this.level].pixelRatio);
+    this.renderer.setPixelRatio(pr);
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    // Tall screens see less to the sides, so widen the view.
+    this.camera.fov = w < h ? 58 : 42;
+    this.camera.updateProjectionMatrix();
+    this.gfx.setSize(w, h, pr);
+  }
+}

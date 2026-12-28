@@ -1,0 +1,6 @@
+{
+  // The name must match the Cloudflare Worker. Theo connects it; it builds from main.
+  "name": "black-death",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

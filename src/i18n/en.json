@@ -1,0 +1,28 @@
+{
+  "title": "Black Death: Blame the Flea",
+  "intro": "A free 3D history game set in a Dorset village, 1348 to 1350. By day you are a villager. By night you are the flea.",
+  "loading": "Waking the flea…",
+  "loadError": "Something did not load. Check your connection, then reload the page.",
+  "noWebgl": "This game needs 3D graphics, and this browser has them turned off. Try the latest Safari or Chrome.",
+  "test": {
+    "hint": "Drag back from anywhere, then let go to hop.",
+    "hintKeys": "Keyboard: left and right arrows turn, hold Space, let go to hop.",
+    "day": "Day",
+    "night": "Night",
+    "faces": "Next face",
+    "face": { "neutral": "Unimpressed", "smug": "Smug", "delight": "Delighted", "bored": "Bored", "fear": "Frightened", "disgust": "Suspicious" }
+  },
+  "settings": {
+    "open": "Settings",
+    "close": "Close",
+    "music": "Music",
+    "sounds": "Sounds",
+    "textSize": "Larger text",
+    "reducedMotion": "Reduced motion",
+    "lessGross": "Less gross",
+    "lessGrossHelp": "Hides boils and rash and uses drawn symbols instead.",
+    "graphics": "Graphics",
+    "graphicsOptions": { "auto": "Automatic", "low": "Low", "medium": "Medium", "high": "High" }
+  },
+  "models": { "title": "Model viewer", "animation": "Animation", "face": "Face", "triangles": "triangles", "none": "None", "missing": "This model has not been exported yet." }
+}
