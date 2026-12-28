@@ -4,7 +4,8 @@ import { LOST_PER_CHAPTER, TOTAL_LOST, VILLAGERS, lostBy, type Fate } from '../s
 import { CAUSES, CURES, fits, help, marks } from '../src/rules/cures';
 import { CONSEQUENCES, OLD_WAGE, REASONS, STRIPS, lordPays, mostStrips } from '../src/rules/field';
 import { DAYLIGHT, FEET_PER_SECOND, GRAVES, SAFE_DEPTH, dig, disturbed } from '../src/rules/pit';
-import { CHAPTERS, QUESTIONS, answer, fresh, parseProgress, truths, unlocked } from '../src/rules/progress';
+import { CHAPTERS, QUESTIONS, answer, fresh, parseProgress, truths, unlocked, forget, questionsIn } from '../src/rules/progress';
+import { ALL_FINDS, findsIn } from '../src/rules/finds';
 import { LANES, STOPS, mapHeight, place } from '../src/rules/route';
 import { ILLNESSES, PATIENTS, STAGES, diagnose, isNextStage } from '../src/rules/signs';
 import { FIRST_CARRIER, MEETINGS, giver, step, type Person } from '../src/rules/trails';
@@ -92,7 +93,13 @@ describe('progress', () => {
   it('unlocks one chapter at a time', () => { const p = fresh(); expect([1, 2].map((c) => unlocked(p, c))).toEqual([true, false]); p.done = 6; expect(unlocked(p, CHAPTERS)).toBe(true); });
   it('survives damaged saves', () => {
     for (const bad of [null, '', '{', '[]', 'null', '{"done":99,"truths":5,"wall":[1,"mercy"]}']) expect(parseProgress(bad).done).toBeLessThanOrEqual(6);
-    expect(parseProgress('{"done":2,"truths":{"order":true,"hack":true},"fate":{"apart":true}}')).toEqual({ done: 2, truths: { order: true }, fate: { apart: true }, wall: [] });
+    expect(parseProgress('{"done":2,"truths":{"order":true,"hack":true},"fate":{"apart":true}}')).toEqual({ done: 2, truths: { order: true }, fate: { apart: true }, wall: [], finds: [] });
+    expect(parseProgress('{"finds":["wool","gold",3]}').finds).toEqual(['wool']);
+  });
+  it('gives every question to exactly one chapter, and replaying clears only that chapter', () => {
+    expect([1, 2, 3, 4, 5, 6].flatMap(questionsIn).sort()).toEqual([...QUESTIONS].sort());
+    const p = fresh(); answer(p, 'route', true); answer(p, 'hunch-cure', true); p.finds.push('wine'); forget(p, 3);
+    expect(p.truths).toEqual({ route: true }); expect(p.finds).toEqual(['wine']);
   });
 });
 
@@ -106,7 +113,9 @@ describe('words', () => {
     for (const c of CONSEQUENCES) expect(text.consequences[c].why).toBeTruthy();
     for (const s of STOPS) expect(text.stops[s.id].date).toBeTruthy();
     for (const p of Object.keys(PATIENTS) as (keyof typeof PATIENTS)[]) for (const q of PATIENTS[p].places) expect((text.findings[p] as Record<string, string>)[q]).toBeTruthy();
-    expect(QUESTIONS.length).toBe(22);
+    expect(QUESTIONS.length).toBe(24);
+    for (const f of ALL_FINDS) expect(text.finds.list[f].text).toBeTruthy();
+    expect(findsIn(5)).toEqual([]);
   });
   it('has no blank or doubled-up text', () => {
     const walk = (o: unknown, at: string): void => { if (typeof o === 'string') { expect(o.trim(), at).toBe(o); expect(o.length, at).toBeGreaterThan(0); expect(/\s{2}|—/.test(o), at).toBe(false); } else for (const [k, v] of Object.entries(o as object)) walk(v, `${at}.${k}`); };

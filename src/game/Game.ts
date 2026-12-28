@@ -1,7 +1,8 @@
 import { text } from '../core/i18n';
-import { saveProgress, truths, type Progress } from '../rules/progress';
+import { forget, saveProgress, truths, type Progress } from '../rules/progress';
 import { Director, Left } from '../ui/Director';
 import { candleScreen, chapterScreen, creditsScreen, endingScenes, titleScreen } from '../ui/screens';
+import { NEEDS } from './needs';
 import type { World } from './World';
 
 export type Chapter = (g: Game) => Promise<void>;
@@ -45,17 +46,13 @@ export class Game {
   play(n: number): void {
     void this.begin(n, async () => {
       const mod = await CHAPTERS[n - 1]!();
-      this.forget(n);
+      forget(this.progress, n);
+      setTimeout(() => { if (NEEDS[n + 1]) void this.world.fetchAhead(NEEDS[n + 1]!); }, 9000);
       await mod.play(this);
       this.progress.done = Math.max(this.progress.done, n);
       this.save();
       await candleScreen(this, n);
       if (n < CHAPTERS.length) this.play(n + 1); else this.ending();
     });
-  }
-  /** Playing a chapter again gives its questions a fresh start. */
-  private forget(n: number): void {
-    const own: Record<number, RegExp> = { 1: /^route$/, 2: /^(trail|pattern)/, 3: /^(order|dx|impostor)/, 4: /^use/, 5: /^depth$/, 6: /^term/ };
-    for (const k of Object.keys(this.progress.truths)) if (own[n]!.test(k)) delete this.progress.truths[k];
   }
 }

@@ -327,7 +327,7 @@
   "picked": "chosen",
   "treat": "It is done. You wash your hands of it. Well, you don't wash your hands. Nobody told you to.",
   "night": "Night. He's asleep, so let's see what you really did. Follow me.",
-  "nightTap": "Tap each cure to hear the truth",
+  "nightTap": "Hop to each cure to hear the truth",
   "fitYes": "This fits the cause you chose.",
   "fitNo": "This does not fit the cause you chose.",
   "helpWords": {
@@ -363,7 +363,13 @@
   },
   "lookAt": "Look at {name}'s {place}",
   "noBoil": "No boils",
-  "bill": "Who can afford a physician? Next time, send for Maud. She lives here."
+  "bill": "Who can afford a physician? Next time, send for Maud. She lives here.",
+  "hunch": "Be honest, before I show you. Which cure really helped Hob?",
+  "hunchNone": "None of them",
+  "hunchAfter": {
+   "apart": "Only one thing worried me tonight: people staying away.",
+   "none": "Three cures, and not one of them bothered me."
+  }
  },
  "places": {
   "forehead": "Forehead",
@@ -505,7 +511,15 @@
    "air": "Bad air",
    "catching": "Catching it"
   },
-  "who1": "Father Simon"
+  "who1": "Father Simon",
+  "hunch": "Before you look: which plan will slow the fleas?",
+  "hunchBoth": "Both of them",
+  "hunchNeither": "Neither of them",
+  "hunchAfter": {
+   "0": "So neither plan slowed me down. They were guessing in the dark.",
+   "1": "So one plan hurt me, and nobody knew which.",
+   "2": "So both plans hurt me, and nobody knew why."
+  }
  },
  "voices": {
   "god": {
@@ -760,7 +774,7 @@
    "Concept pictures and music supplied by Theo."
   ],
   "sources": "Where the history comes from",
-  "sourcesText": "Dorset History Centre, the Fordham and Avalon source collections, St Mary's Church Ashwell, London Museum, the CDC, Antiquity, and Dean and others (2018)."
+  "sourcesText": "Dorset History Centre, the Fordham and Avalon source collections, St Mary's Church Ashwell, London Museum, English Heritage, the Weald and Downland Living Museum, the CDC, Antiquity, and Dean and others (2018)."
  },
  "settings": {
   "open": "Settings",
@@ -786,5 +800,48 @@
   "triangles": "triangles",
   "none": "None",
   "missing": "This model has not been exported yet."
+ },
+ "finds": {
+  "look": "Look closer",
+  "tag": "Hidden find",
+  "truths": "Truths",
+  "finds": "Finds",
+  "chapter": "This chapter",
+  "more": "There are still things hidden in the scenes. Look for the brass lens.",
+  "allFound": "You found every one.",
+  "list": {
+   "wine": {
+    "title": "Barrels of wine",
+    "text": "The king of England also ruled Gascony, and Gascony lived by selling wine. In England it was a drink for the rich. Most people drank ale."
+   },
+   "wool": {
+    "title": "A sack of wool",
+    "text": "Wool was England's most valuable export. Merchants sold it overseas to be made into cloth, and the king taxed it to help pay for his wars. All that trade kept the ports busy."
+   },
+   "bread": {
+    "title": "The shrinking loaf",
+    "text": "A law from the 1200s set how much a farthing loaf must weigh. When wheat cost more, the loaf got smaller. A baker who cheated badly could be put in the pillory."
+   },
+   "smoke": {
+    "title": "Where is the chimney?",
+    "text": "Many village houses had a fire on the floor of the main room and no chimney. The smoke rose into the roof and found its own way out."
+   },
+   "bed": {
+    "title": "A bed of straw",
+    "text": "Straw mattresses were common, and people often shared a bed. It was cheap and warm. It suited fleas very well too."
+   },
+   "floor": {
+    "title": "Nowhere to sit",
+    "text": "In 1348 most people in a village church probably stood or knelt. Rows of fixed benches were normal by the end of the 1400s, but nobody is sure when they first came in."
+   },
+   "sickle": {
+    "title": "Many hands",
+    "text": "Corn was cut by hand. The Luttrell Psalter, an English book from the early 1300s, shows women cutting it with sickles while men tie it up. One field needed a lot of people."
+   },
+   "village": {
+    "title": "Lost villages",
+    "text": "About 3,000 deserted medieval villages survive as bumps in the ground in Britain. Plague was only part of the story. At Wharram Percy in Yorkshire, some families were later forced out as landowners turned to sheep."
+   }
+  }
  }
 }

@@ -1,5 +1,6 @@
 import { CatmullRomCurve3, Mesh, MeshBasicMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three';
 import { text } from '../core/i18n';
+import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
 import { MEETINGS, giver, step, type Person } from '../rules/trails';
 import type { Question } from '../rules/progress';
@@ -20,7 +21,7 @@ let village: Village | null = null;
 
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
-  await dir.fade(() => dir.after(w.load({ people: Object.values(MODEL), beasts: ['dog'], sets: ['market', 'yard', 'house', 'burial', 'kit'], flea: true })), `${text.chapters[1]!.when}. ${text.chapters[1]!.role}`);
+  await dir.fade(() => dir.after(w.load(NEEDS[2]!)), `${text.chapters[1]!.when}. ${text.chapters[1]!.role}`);
   village ??= new Village();
   w.go(village, 'day'); w.play('village-day'); w.sounds.loop('wind');
   const who = new Map<Person, Actor>();
@@ -34,6 +35,7 @@ export async function play(g: Game): Promise<void> {
 
   // Four ordinary errands
   await dir.say(null, t.day);
+  const seen = dir.finds({ bread: [-3.75, 1.05, -1.1], smoke: [-7.2, 3.1, -4.4] });
   const left = new Set(ERRANDS);
   while (left.size) {
     dir.panel(chart(t.todo, ERRANDS.map((e) => ({ icon: 'tick', label: t.errands[e], found: left.has(e) ? null : t.errands[e] })), t.prompt));
@@ -59,6 +61,7 @@ export async function play(g: Game): Promise<void> {
   }
   dir.panel();
   await dir.say(null, t.lines.over);
+  seen();
 
   // The same square, the flea's way
   const f = w.flea();
@@ -103,7 +106,8 @@ export async function play(g: Game): Promise<void> {
       if (r === 'right') break;
       f.setFace('bored'); await dir.say('flea', t.wrong[r]);
     }
-    f.setFace('delight'); w.sounds.play('hop');
+    f.setFace('delight');
+    await dir.after(w.hopFlea(SPOT[want][0] + (SPOT[want][0] > 1 ? -0.62 : 0.62), SPOT[want][1] + 0.55));
     await dir.say('flea', t.right[want as keyof typeof t.right]);
     now = want;
   }

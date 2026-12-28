@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { text } from '../core/i18n';
+import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
 import { CONSEQUENCES, CUT_SECONDS, DAY_SECONDS, REASONS, STRIPS, TERM, lordPays, mostStrips, type Reason } from '../rules/field';
 import { ChurchWall } from '../scene/indoors';
@@ -12,7 +13,7 @@ let wall: ChurchWall | null = null;
 
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
-  await dir.fade(() => dir.after(w.load({ people: ['apprentice', 'reaper', 'lord'], sets: ['house', 'market', 'yard', 'burial', 'kit'], flea: true })), `${text.chapters[5]!.when}. ${text.chapters[5]!.role}`);
+  await dir.fade(() => dir.after(w.load(NEEDS[6]!)), `${text.chapters[5]!.when}. ${text.chapters[5]!.role}`);
   const f = new CornField();
   w.go(f, 'day'); w.play('village-day'); w.sounds.loop('wind');
   const wat = w.person('apprentice').standUp().place(-0.9, 2.1, 0.3), will = w.person('reaper').standUp().place(0.75, 2.0, -0.35);
@@ -20,8 +21,10 @@ export async function play(g: Game): Promise<void> {
   wat.attach('handR', tool('sickle1'), [-1.3, 2.25, 0.6]); will.attach('handR', tool('sickle2'), [-1.3, 2.25, 0.6]);
   wat.look(will.bone('head')); will.look(wat.bone('head'));
   w.shot([0, 1.9, 6.6], [0, 1.0, 0.4], 0);
+  const seen = dir.finds({ sickle: [1.55, 0.75, 2.0], village: [10.0, 3.2, -13] });
   await dir.say(null, t.open);
   await dir.say('reaper', t.will, will);
+  seen();
   wat.look(null); will.look(null);
 
   // Two people, twelve strips, one afternoon
@@ -67,6 +70,7 @@ export async function play(g: Game): Promise<void> {
     lord.look(wat.bone('head')); wat.look(lord.bone('head')); will.look(lord.bone('head'));
     w.shot([-0.1, 1.6, 5.4], [-0.1, 1.05, 1.6], 0);
   });
+  const again = dir.finds({ sickle: [-1.75, 0.75, 1.9], village: [1.5, 3.6, -25] });
   await dir.say('lord', t.lordAsks, lord);
   const asked = Number(await dir.choose(t.wage, (['3', '4', '6'] as const).map((k) => ({ id: k, label: t.wages[k], icon: 'coin' }))));
   const reason = (await dir.choose(t.reason, REASONS.map((r) => ({ id: r, label: t.reasons[r] })))) as Reason;
@@ -77,6 +81,8 @@ export async function play(g: Game): Promise<void> {
   await dir.say('flea', t.lordWhy[reason]);
   wat.setFace('smug');
   await dir.say('flea', t.power);
+
+  again();
 
   // And then the king's law
   const scroll = w.keep('scroll', () => prop('scroll', 0, 0, 0, 0, 0.9 / 0.275));

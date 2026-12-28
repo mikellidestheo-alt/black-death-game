@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { text } from '../core/i18n';
+import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
 import type { World } from '../game/World';
 import { ACTIONS, ACTION_PICKS, BEST_USE, EFFECT, VOICES, type Action, type Use, type Voice } from '../rules/village';
@@ -57,7 +58,7 @@ function stage(w: World, a: Action): void {
 
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
-  await dir.fade(() => dir.after(w.load({ people: ['priest', 'physician', 'baker', 'wisewoman', 'oldwoman', 'reaper'], sets: ['house', 'kit', 'market', 'burial', 'yard'], beasts: ['rat'], flea: true })), `${text.chapters[3]!.when}. ${text.chapters[3]!.role}`);
+  await dir.fade(() => dir.after(w.load(NEEDS[4]!)), `${text.chapters[3]!.when}. ${text.chapters[3]!.role}`);
   church ??= new ChurchInside();
   w.go(church, 'day'); w.play('village-day'); w.sounds.loop('fire');
   const actors = Object.fromEntries(VOICES.map((v) => [v, w.person(VOICE[v].model).standUp().place(...VOICE[v].at).strike(VOICE[v].pose, true)])) as Record<Voice, ReturnType<World['person']>>;
@@ -66,6 +67,7 @@ export async function play(g: Game): Promise<void> {
   const all = (secs: number): void => w.shot([0, 1.75, 4.5], [0, 1.15, -1.4], secs);
   all(0);
   await dir.say(null, t.open);
+  const seen = dir.finds({ floor: [0, 0.2, -2.3] });
   const left = new Set(VOICES);
   while (left.size) {
     const v = (await dir.tap([...left].map((x) => ({ id: x, label: t.voiceNames[x], icon: x, at: () => head(x) })), t.prompt)) as Voice;
@@ -88,6 +90,10 @@ export async function play(g: Game): Promise<void> {
   const plans = (await dir.pick(t.choose, ACTIONS.map((a) => ({ id: a, label: text.actions[a].name, icon: a })), ACTION_PICKS, t.go)) as Action[];
   g.progress.fate.slowed = plans.reduce((n, a) => n + EFFECT[a], 0) > 0;
 
+  seen();
+  const good = plans.filter((a) => EFFECT[a] > 0);
+  const reveal = await dir.hunch('hunch-plan', t.hunch, [...plans.map((a) => ({ id: a as string, label: text.actions[a].name, icon: a })), { id: 'both', label: t.hunchBoth, icon: 'tick' }, { id: 'neither', label: t.hunchNeither, icon: 'dash' }], [good.length === 2 ? 'both' : good[0] ?? 'neither']);
+
   await dir.fade(() => { street ??= new Village(true); w.go(street, 'night'); w.play('flea-night'); w.sounds.loop('wind'); stage(w, plans[0]!); }, text.ui.dark);
   await dir.say('flea', t.night);
   const tell = async (a: Action): Promise<void> => {
@@ -98,13 +104,15 @@ export async function play(g: Game): Promise<void> {
   await tell(plans[0]!);
   w.flea().setFace('neutral');
   await dir.say('flea', t.marchers);
-  await dir.card(t.flagCard, '48-card-flagellants.jpg', t.flagCard.title);
+  await dir.card(t.flagCard, '48-card-flagellants.webp', t.flagCard.title);
   await dir.fade(() => { w.reset(); stage(w, plans[1]!); });
   await dir.say('flea', t.nightNext);
   await tell(plans[1]!);
+  reveal();
+  await dir.say('flea', t.hunchAfter[String(good.length) as '0' | '1' | '2']);
   w.flea().setFace('neutral');
   await dir.say('flea', t.catch);
-  await dir.card(t.catsCard, '49-card-cats-dogs.jpg', t.catsCard.title);
+  await dir.card(t.catsCard, '49-card-cats-dogs.webp', t.catsCard.title);
   w.flea().setFace('smug');
   await dir.say('flea', t.end);
 }

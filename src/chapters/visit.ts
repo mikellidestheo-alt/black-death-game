@@ -1,6 +1,8 @@
 import { Vector3 } from 'three';
 import { text } from '../core/i18n';
 import { fill, type Game } from '../game/Game';
+import { NEEDS } from '../game/needs';
+import { HopControl, type Target } from '../game/HopControl';
 import type { World } from '../game/World';
 import { CAUSES, CURES, PICKS, fits, help, marks, type Cause, type Cure } from '../rules/cures';
 import { ILLNESSES, PATIENTS, STAGES, diagnose, isNextStage, type PatientId, type Place, type Stage } from '../rules/signs';
@@ -47,7 +49,8 @@ async function examine(g: Game, id: PatientId, p: Actor, c: Cast, shown: (place:
     const at = spotAt(p, place, flask)();
     w.shot(place === 'flask' ? [at.x - 0.15, at.y + 0.35, at.z + 1.35] : id === 'walter' ? [at.x + 0.25, at.y + 0.15, at.z + 1.35] : [at.x + 0.3, at.y + 0.95, at.z + 1.15], [at.x + 0.08, at.y - 0.02, at.z], 0.8);
     await dir.say(null, notes[place]!);
-    if (place === 'flask' && found.size < PATIENTS[id].places.length) w.shot([0.55, 1.55, 2.2], [-0.85, 0.85, -0.7], 0.9);
+    // Step back whenever the flask comes before or after, or the next label could be behind the camera.
+    if (PATIENTS[id].places.includes('flask') && found.size < PATIENTS[id].places.length && (place === 'flask' || !found.has('flask'))) w.shot([0.55, 1.55, 2.2], [-0.85, 0.85, -0.7], 0.9);
   }
   dir.goal('');
   c.doc.strike('stand');
@@ -89,7 +92,7 @@ function lay(w: World, cure: Cure, i: number): { at: Vector3; stop: () => void }
 
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
-  await dir.fade(() => dir.after(w.load({ people: ['physician', 'wisewoman', 'hob', 'lord'], sets: ['house', 'kit'], flea: true })), `${text.chapters[2]!.when}. ${text.chapters[2]!.role}`);
+  await dir.fade(() => dir.after(w.load({ people: ['physician', 'wisewoman', 'hob', 'lord'], sets: NEEDS[3]!.sets!, flea: true })), `${text.chapters[2]!.when}. ${text.chapters[2]!.role}`);
   void w.load({ people: ['agnes', 'walter', 'impostor'], beasts: ['chicken', 'toad-dried', 'rat'] }).catch(() => undefined);
   room ??= new Sickroom(w.engine.scene);
   const r = room;
@@ -113,6 +116,7 @@ export async function play(g: Game): Promise<void> {
   // 1. The summons, the fee and the herbs
   w.shot([0.95, 1.45, 3.35], [0.75, 1.15, 0], 0);
   lord.strike('point');
+  const seen = dir.finds({ bed: [-1.3, 0.5, 0.1] });
   await dir.say('lord', t.summonsLord, lord);
   lord.strike('offer');
   const purse = prop('purse', 0.98, 1.02, 0.72, 0.3, 0.8); w.add(purse);
@@ -130,6 +134,8 @@ export async function play(g: Game): Promise<void> {
   await dir.say('wisewoman', t.maud, maud);
   posy.removeFromParent(); w.hide(lord); doc.look(hob.bone('head')); doc.setFace('plain'); maud.setFace('plain');
   await dir.wait(0.3); doc.place(...DOC, 0); doc.turnTo(-1.05, -1.5);
+
+  seen();
 
   // 2. Six places to check
   await examine(g, 'hob', hob, c, (place) => {
@@ -209,7 +215,7 @@ export async function play(g: Game): Promise<void> {
     await dir.say('wisewoman', t.impostorWrong[a as 'herbs' | 'young'], maud);
   }
   await dir.say('flea', t.impostorFlea);
-  await dir.card(t.beakCard, '47-card-beaked-doctor.jpg', t.beakCard.title);
+  await dir.card(t.beakCard, '47-card-beaked-doctor.webp', t.beakCard.title);
   void fake.walk(3.4, 1.7, 1.6);
 
   // 7. The tray
@@ -233,24 +239,33 @@ export async function play(g: Game): Promise<void> {
   }, text.ui.dark);
   const f = w.flea();
   await dir.say('flea', t.night);
-  const left = new Set(laid);
-  dir.goal(t.nightTap);
-  while (left.size) {
-    const pick = await dir.tap([...left].map((l) => ({ id: l.cure, label: text.cures[l.cure].name, icon: l.cure, at: l.at, ring: true })));
-    const l = laid.find((x) => x.cure === pick)!, k = l.cure, h = help(k);
-    left.delete(l);
-    w.sounds.play('hop'); f.play('hop', 0.05, true);
-    const on = l.at.clone(); on.y = Math.max(0, l.at.y - 0.3);
-    const inBed = k === 'chicken' || k === 'toad';
-    if (inBed) f.root.position.set(-0.68, r.bedTop + 0.02, -0.12); else f.root.position.set(on.x - 0.05, 0, on.z + 0.55);
-    f.setFace(h > 0 ? 'fear' : h < 0 ? 'delight' : k === 'prayer' || k === 'toad' ? 'bored' : 'smug');
-    w.shot([f.root.position.x + 0.25, f.root.position.y + 0.8, f.root.position.z + 1.9], [f.root.position.x - 0.1, f.root.position.y + 0.38, f.root.position.z - 0.1], 0.9);
-    dir.panel(chart(text.cures[k].name, [
-      { icon: fits(k, cause) ? 'tick' : 'cross', label: '', found: fits(k, cause) ? t.fitYes : t.fitNo },
-      { icon: h > 0 ? 'tick' : h < 0 ? 'cross' : 'dash', label: '', found: t.helpWords[String(h) as '-1' | '0' | '1'] },
-    ], text.causes[cause].name));
-    await dir.say('flea', text.cures[k].verdict);
-  }
+  const reveal = await dir.hunch('hunch-cure', t.hunch, [...cures.map((k) => ({ id: k as string, label: text.cures[k].name, icon: k })), { id: 'none', label: t.hunchNone, icon: 'dash' }], [cures.includes('apart') ? 'apart' : 'none']);
+  // The flea goes to each cure himself, hop by hop. A label does it in one tap.
+  const hop = new HopControl(w, f, { minX: -0.7, maxX: 1.4, minZ: 0.1, maxZ: 1.6 }, 0.62), was = w.onUpdate;
+  hop.put(0.1, 0, 1.25); hop.distance = 2.3; hop.lookAbove = 0.12;
+  w.onUpdate = (dt) => { was?.(dt); hop.update(dt); };
+  const landAt = (l: (typeof laid)[number]): Vector3 => l.cure === 'chicken' || l.cure === 'toad' ? new Vector3(-0.68, r.bedTop + 0.02, l.cure === 'toad' ? -0.3 : -0.05) : new Vector3(l.at.x - 0.05, 0, l.at.z + 0.5);
+  const left = new Map<string, Target>(laid.map((l) => [l.cure, { id: l.cure, at: () => landAt(l), r: 0.45 }]));
+  try {
+    while (left.size) {
+      hop.targets = [...left.values()]; hop.frozen = false; dir.panel(); dir.goal(t.nightTap);
+      dir.footer(el('p', { class: 'hint' }, matchMedia('(pointer: coarse)').matches ? text.ship.hint : `${text.ship.hint} ${text.ship.hintKeys}`));
+      let pick = '';
+      hop.onLand = (x) => { if (x) pick = x.id; };
+      const spots = dir.spots(laid.filter((l) => left.has(l.cure)).map((l) => ({ id: l.cure, label: text.cures[l.cure].name, icon: l.cure, at: l.at, ring: true })), (id) => hop.hopTo(left.get(id)!), false);
+      try { await dir.when(() => !!pick); } finally { spots.close(); dir.footer(); dir.goal(''); hop.onLand = () => undefined; hop.frozen = true; }
+      left.delete(pick);
+      const k = pick as Cure, h = help(k);
+      f.setFace(h > 0 ? 'fear' : h < 0 ? 'delight' : k === 'prayer' || k === 'toad' ? 'bored' : 'smug');
+      dir.panel(chart(text.cures[k].name, [
+        { icon: fits(k, cause) ? 'tick' : 'cross', label: '', found: fits(k, cause) ? t.fitYes : t.fitNo },
+        { icon: h > 0 ? 'tick' : h < 0 ? 'cross' : 'dash', label: '', found: t.helpWords[String(h) as '-1' | '0' | '1'] },
+      ], text.causes[cause].name));
+      await dir.say('flea', text.cures[k].verdict);
+    }
+  } finally { w.onUpdate = was; hop.dispose(); f.root.scale.setScalar(0.62); }
+  dir.panel(); reveal(); f.setFace('smug');
+  await dir.say('flea', cures.includes('apart') ? t.hunchAfter.apart : t.hunchAfter.none);
   dir.goal(''); dir.panel();
   if (cures.includes('toad') || cures.includes('chicken')) { await dir.card(t.toadCard); await dir.say('flea', t.bill); }
 

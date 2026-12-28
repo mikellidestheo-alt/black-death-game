@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { text } from '../core/i18n';
+import { NEEDS } from '../game/needs';
 import type { Game } from '../game/Game';
 import { HopControl, type Target } from '../game/HopControl';
 import { Hold } from '../scene/indoors';
@@ -16,7 +17,7 @@ type Ride = 'left' | 'right' | 'hood';
 
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
-  await dir.fade(() => dir.after(w.load({ flea: true, people: ['sailor'], beasts: ['rat'], sets: ['market', 'burial'] })), text.chapters[0]!.role);
+  await dir.fade(() => dir.after(w.load(NEEDS[1]!)), text.chapters[0]!.role);
   hold ??= new Hold();
   w.go(hold, 'night'); w.play('flea-night'); w.sounds.loop('wind');
   const f = w.flea(), rat = w.beast('rat'), sailor = w.person('sailor');
@@ -34,7 +35,7 @@ export async function play(g: Game): Promise<void> {
     rat: { id: 'rat', at: () => new Vector3(0.3, 0.2, -0.4), r: 0.7 },
     left: { id: 'left', at: bone('upperL', 0.04, 0.1, 0.04), r: 0.4 },
     right: { id: 'right', at: bone('upperR', -0.04, 0.1, 0.04), r: 0.4 },
-    hood: { id: 'hood', at: bone('head', 0, 0.42, 0), r: 0.4 },
+    hood: { id: 'hood', at: bone('head', 0, 0.39, 0), r: 0.4 },
     sailor: { id: 'sailor', at: bone('upperL', 0.04, 0.1, 0.04), r: 0.8 },
     shore: { id: 'shore', at: () => new Vector3(0.05, 0.52, -0.95), r: 0.75 },
   };
@@ -105,6 +106,7 @@ export async function play(g: Game): Promise<void> {
 
     // Gascony: the rat has died, and the flea needs somebody warm
     await dir.fade(() => { rat.place(-0.55, 0.15, 0.7); rat.mood = 'sleep'; rat.skin.pale.value = 0.75; rat.speed = 0.0001; T['rat']!.at = () => new Vector3(-0.6, 0.2, 0.1); hop.put(0, 0, 0, T['rat']); sailor.busy = 'scratching'; f.setFace('disgust'); });
+    const seen = dir.finds({ wine: [2.2, 0.75, -1.75], wool: [-1.35, 0.7, -2.0] });
     await reach('sailor', t.labels.sailor, t.goals.gascony, false);
     f.setFace('delight'); await dir.say('flea', t.landed.gascony);
     await showMap(g, 3);
@@ -114,7 +116,7 @@ export async function play(g: Game): Promise<void> {
     await reach('shore', t.labels.shore, t.goals.dorset, false);
     f.setFace('smug'); await dir.say('flea', t.landed.dorset);
     await showMap(g, 4);
-    w.onUpdate = null;
+    seen(); w.onUpdate = null;
     f.play('gloat');
     w.shot([0.35, 1.25, 1.5], [0.05, 0.75, -0.95], 1.2);
     await dir.question('route', t.question, (['wind', 'trade', 'army'] as const).map((k) => ({ id: k, label: t.answers[k] })), 'trade', (id) => t.after[id as keyof typeof t.after]);

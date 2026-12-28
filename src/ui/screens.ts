@@ -1,7 +1,9 @@
 import { text } from '../core/i18n';
 import { fill, type Game } from '../game/Game';
 import { VILLAGERS, lostBy } from '../rules/candles';
-import { CHAPTERS, QUESTIONS, fresh, unlocked } from '../rules/progress';
+import { ALL_FINDS, findsIn } from '../rules/finds';
+import { CHAPTERS, QUESTIONS, fresh, questionsIn, unlocked } from '../rules/progress';
+import { NEEDS } from '../game/needs';
 import type { Place } from '../scene/Place';
 import { el } from './dom';
 import { icon } from './icons';
@@ -10,20 +12,21 @@ let titlePlace: Place | null = null;
 
 async function titleScene(g: Game): Promise<void> {
   const w = g.world;
-  await g.dir.after(w.load({ flea: true, sets: ['house', 'market', 'burial', 'yard'] }));
-  const { TitleScene } = await g.dir.after(import('../scene/outdoors'));
-  titlePlace ??= new TitleScene();
-  w.go(titlePlace, 'night');
-  const f = w.flea(); f.root.scale.setScalar(1); f.root.position.set(1.12, 0.93, 2.06); f.root.rotation.y = -0.22; f.setFace('smug'); f.play('idle');
+  const [{ TitleScene }] = await g.dir.after(Promise.all([import('../scene/outdoors').then((m) => { titlePlace ??= new m.TitleScene(); return m; }), w.load(NEEDS[0]!)]));
+  w.go(titlePlace!, 'night');
+  const f = w.flea(); f.root.visible = true; f.root.scale.setScalar(1.45); f.root.position.copy(TitleScene.SEAT); f.root.rotation.y = -0.18; f.setFace('smug'); f.play('idle');
   w.play('flea-night'); w.sounds.loop('wind');
+  await g.dir.after(w.engine.ready());
 }
 const button = (label: string, cls: string, go: () => void): HTMLButtonElement => { const b = el('button', { type: 'button', class: cls }, label); b.addEventListener('click', go); return b; };
 const show = (g: Game, s: HTMLElement): void => { g.dir.root.append(s); s.querySelector<HTMLElement>('button:not(:disabled)')?.focus({ preventScroll: true }); };
 
 export async function titleScreen(g: Game): Promise<void> {
   await titleScene(g);
-  g.world.shot([0.55, 1.45, 5.6], [0.35, 1.12, 0], 0);
-  const p = g.progress, next = Math.min(CHAPTERS, p.done + 1), [a, b] = text.title.split(': ') as [string, string];
+  g.world.shot([0.5, 1.5, 5.9], [0.42, 1.3, 0], 0);
+  const p = g.progress, next = Math.min(CHAPTERS, p.done + 1);
+  setTimeout(() => void g.world.fetchAhead(NEEDS[next]!), 1200);
+  const [a, b] = text.title.split(': ') as [string, string];
   const start = button(p.done === 0 ? text.ui.start : p.done >= CHAPTERS ? text.ui.again : text.ui.carryOn, 'big', () => (p.done >= CHAPTERS ? g.chapters() : g.play(next)));
   show(g, el('section', { class: 'screen title' }, el('h1', {}, `${a}:`, el('span', {}, b)), el('div', { class: 'buttons' }, start, button(text.ui.chapters, 'quiet', () => g.chapters()), button(text.ui.credits, 'quiet', () => g.credits())), el('p', { class: 'turnme' }, text.ui.turn)));
 }
@@ -40,19 +43,25 @@ export function sure(question: string, yes: string, no: string): Promise<boolean
   });
 }
 
+/** What was worked out and found in one chapter, such as "Truths 3 of 6. Finds 1 of 2." */
+function tally(g: Game, n: number): string {
+  const p = g.progress, q = questionsIn(n), f = findsIn(n), line = (word: string, got: number, all: number): string => `${word} ${got} ${text.ui.of} ${all}.`;
+  return [line(text.finds.truths, q.filter((x) => p.truths[x]).length, q.length), ...(f.length ? [line(text.finds.finds, f.filter((x) => p.finds.includes(x)).length, f.length)] : [])].join(' ');
+}
+
 export async function chapterScreen(g: Game): Promise<void> {
   const p = g.progress;
   const cards = text.chapters.map((c, i) => {
     const n = i + 1, open = unlocked(p, n), done = p.done >= n;
     const b = el('button', { type: 'button', class: 'place', 'data-chapter': String(n) }, el('small', {}, `${text.ui.chapter} ${n}. ${c.when}`), el('b', {}, c.name), el('small', {}, c.role),
-      el('span', { class: 'state' }, ...(done ? [icon('tick', 20), text.ui.done] : open ? [] : [icon('dash', 20), text.ui.locked])));
+      el('span', { class: 'state' }, ...(done ? [icon('tick', 20), tally(g, n)] : open ? [] : [icon('dash', 20), text.ui.locked])));
     b.disabled = !open; b.addEventListener('click', () => g.play(n));
     return b;
   });
   const row = el('div', { class: 'buttons' }, button(text.ui.back, 'quiet', () => g.title()));
   if (p.done >= CHAPTERS) row.append(button(text.ending.howmany.title === '' ? '' : text.candles.title, 'quiet', () => g.ending()));
   if (p.done > 0 || Object.keys(p.truths).length) row.append(button(text.ui.reset, 'quiet', () => { void sure(text.ui.resetSure, text.ui.yes, text.ui.no).then((ok) => { if (ok) { Object.assign(p, fresh()); g.save(); g.chapters(); } }); }));
-  show(g, el('section', { class: 'screen solid' }, el('h2', {}, text.ui.chapters), el('div', { class: 'places' }, ...cards), el('p', {}, `${text.ui.truthsNow}: ${g.truths} ${text.ui.of} ${QUESTIONS.length}`), row));
+  show(g, el('section', { class: 'screen solid' }, el('h2', {}, text.ui.chapters), el('div', { class: 'places' }, ...cards), el('p', {}, `${text.ui.truthsNow}: ${g.truths} ${text.ui.of} ${QUESTIONS.length}. ${text.finds.finds}: ${p.finds.length} ${text.ui.of} ${ALL_FINDS.length}.`), row));
 }
 
 export async function creditsScreen(g: Game): Promise<void> {
@@ -75,7 +84,7 @@ export async function candleScreen(g: Game, chapter: number, last = false): Prom
   const line = last ? '' : !gone.size ? c.none : now.length === 1 ? fill(c.one, { names: names(now) }) : now.length ? fill(c.many, { n: now.length, names: names(now) }) : '';
   const go = el('button', { type: 'button', class: 'big' }, text.ui.candlesNext);
   const s = el('section', { class: 'screen solid', 'data-screen': 'candles' }, el('h2', {}, c.title), el('p', { role: 'status' }, chapter === 1 ? `${c.explain} ${line}` : line || c.explain), el('div', { class: 'candles' }, ...VILLAGERS.map((v) => windowTile(text.villagers[v], gone.has(v), now.includes(v)))),
-    el('p', {}, `${fill(c.left, { n: VILLAGERS.length - gone.size })}. ${text.ui.truthsNow}: ${g.truths} ${text.ui.of} ${QUESTIONS.length}.`), go);
+    el('p', {}, `${fill(c.left, { n: VILLAGERS.length - gone.size })}. ${text.finds.chapter}: ${tally(g, chapter)}`), go);
   show(g, s); go.focus({ preventScroll: true });
   await g.dir.click(go);
   s.remove();
@@ -84,7 +93,7 @@ export async function candleScreen(g: Game, chapter: number, last = false): Prom
 export async function endingScenes(g: Game): Promise<void> {
   const { dir, world: w } = g, t = text.ending;
   await titleScene(g);
-  w.shot([1.35, 1.35, 4.4], [1.0, 1.15, 0], 0);
+  w.shot([1.1, 1.5, 5.2], [0.85, 1.25, 0], 0);
   const f = w.flea(); f.setFace('neutral');
   await dir.say('flea', t.open);
   await candleScreen(g, CHAPTERS, true);
@@ -93,8 +102,8 @@ export async function endingScenes(g: Game): Promise<void> {
   await dir.say('flea', t.why);
   await dir.card(t.name);
   await dir.say('flea', t.score);
-  const n = g.truths, rank = n >= 18 ? 'high' : n >= 10 ? 'mid' : 'low';
-  const s = el('section', { class: 'screen solid', 'data-screen': 'score' }, el('h2', {}, fill(t.truths, { n, all: QUESTIONS.length })), el('p', {}, t.ranks[rank]), el('p', {}, text.candles.chance));
+  const n = g.truths, rank = n >= 20 ? 'high' : n >= 11 ? 'mid' : 'low';
+  const s = el('section', { class: 'screen solid', 'data-screen': 'score' }, el('h2', {}, fill(t.truths, { n, all: QUESTIONS.length })), el('p', {}, t.ranks[rank]), el('p', {}, text.candles.chance), el('p', {}, `${text.finds.finds}: ${g.progress.finds.length} ${text.ui.of} ${ALL_FINDS.length}. ${g.progress.finds.length < ALL_FINDS.length ? text.finds.more : text.finds.allFound}`));
   if (g.progress.wall.length) s.append(el('p', {}, `“${g.progress.wall.join(' ')}”`));
   const go = el('button', { type: 'button', class: 'big' }, text.ui.next); s.append(go);
   show(g, s); await dir.click(go); s.remove();

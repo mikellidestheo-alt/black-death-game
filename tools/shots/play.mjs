@@ -14,7 +14,7 @@ page.on('pageerror', (e) => problems.add(`page error: ${e.message} ${e.stack?.sp
 page.on('requestfailed', (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) problems.add(`failed: ${r.url()}`); });
 const RIGHT = /^(route|trade|dog|smith|shepherd|clothseller|close|fever|boils|beak|animals|few)$/;
 const start = chapter === 'all' ? 1 : Number(chapter);
-await page.addInitScript(([n, all, extra]) => { if (!localStorage.getItem('t')) { localStorage.setItem('t', '1'); if (!all) localStorage.setItem('blackdeath.progress', JSON.stringify({ done: n - 1, truths: {}, fate: {}, wall: [] })); localStorage.setItem('blackdeath.settings', JSON.stringify({ graphics: 'high', ...(extra ? { [extra.split(':')[0]]: extra.split(':')[1] === 'true' } : {}) })); } }, [start, chapter === 'all', val('set', '')]);
+await page.addInitScript(([n, all, extra]) => { if (!localStorage.getItem('t')) { localStorage.setItem('t', '1'); if (!all) localStorage.setItem('blackdeath.progress', JSON.stringify({ done: n - 1, truths: {}, fate: {}, wall: [], finds: [] })); localStorage.setItem('blackdeath.settings', JSON.stringify({ graphics: 'high', ...(extra ? { [extra.split(':')[0]]: extra.split(':')[1] === 'true' } : {}) })); } }, [start, chapter === 'all', val('set', '')]);
 await page.goto(`${base}/?debug&shot&pace=${pace}&fx=${val('fx', 'high')}${chapter === 'all' ? '' : `&chapter=${start}`}`);
 await page.waitForFunction(() => window.__game, null, { timeout: 30000 });
 let step = 0, still = 0, last = '', peak = { t: 0, c: 0, at: '' }, taps = 0;
@@ -51,6 +51,8 @@ while (Date.now() < deadline) {
     s.buttons = again.buttons; if (!s.buttons.length) continue;
   }
   const B = s.buttons, opt = B.filter((b) => b.cls.includes('option')), spots = B.filter((b) => b.cls.includes('spot')), hold = B.find((b) => b.cls.includes('hold'));
+  const glint = B.find((b) => b.cls.includes('glint'));
+  if (glint && !has('nofinds')) { await press(glint); await page.waitForTimeout(110); continue; }
   if (hold) { await page.mouse.move(hold.x, hold.y); await page.mouse.down(); await page.waitForTimeout(Number(val('dig', 1700)) / pace); await page.mouse.up(); const stop = (await state()).buttons.find((b) => !b.cls.includes('hold')); if (stop) await press(stop); await page.waitForTimeout(120); continue; }
   let b;
   const wide = B.find((x) => x.cls.includes('wide'));

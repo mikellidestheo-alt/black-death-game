@@ -17,6 +17,8 @@ export class HopControl {
   frozen = false;
   /** How far the camera stands from him. */
   distance = 1.9;
+  /** How high above him it looks. Lower keeps him clear of the words at the bottom. */
+  lookAbove = 0.38;
   targets: Target[] = [];
   private heading = 0;
   private aim: Aim | null = null;
@@ -105,7 +107,7 @@ export class HopControl {
       const k = Math.min(1, h.t), p = along(h.from, h.to, h.height, k);
       if (h.target) h.to.copy(h.target.at());
       lift = p.y; this.pos.set(p.x, h.from.y + (h.to.y - h.from.y) * k, p.z);
-      if (h.t >= 1) { this.hop = null; lift = 0; this.on = h.target; this.world.sounds.play('land'); this.flea.play('land', 0.04, true); this.onLand(h.target); }
+      if (h.t >= 1) { this.hop = null; lift = 0; this.on = h.target; this.world.sounds.play('land'); this.world.land(this.pos, this.size); this.flea.play('land', 0.04, true); this.onLand(h.target); }
     } else if (this.on) this.pos.copy(this.on.at());
     this.drawArc();
     const cam = this.world.engine.camera, D = this.distance;
@@ -117,6 +119,6 @@ export class HopControl {
     // Leans towards the thing he has to reach, so it is never off the screen.
     const t = this.targets.length === 1 && this.targets[0] !== this.on ? this.targets[0]!.at() : this.pos;
     const mx = (this.pos.x + t.x) / 2, my = (this.pos.y + t.y) / 2, far = Math.hypot(t.x - this.pos.x, t.y - this.pos.y) * 0.45;
-    this.world.follow([mx * 0.75, my * 0.75 + 0.95 + lift * 0.3, this.pos.z * 0.5 + D + far], [mx * 0.9, my * 0.9 + (this.targets.length === 1 ? 0.2 : 0.38) + lift * 0.4, this.pos.z * 0.6 - 0.2], Math.min(1, dt * (this.hop ? 5 : 3)));
+    this.world.follow([mx * 0.75, my * 0.75 + 0.95 + lift * 0.3, this.pos.z * 0.5 + D + far], [mx * 0.9, my * 0.9 + (this.targets.length === 1 ? 0.2 : this.lookAbove) + lift * 0.4, this.pos.z * 0.6 - 0.2], Math.min(1, dt * (this.hop ? 5 : 3)));
   }
 }

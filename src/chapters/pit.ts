@@ -1,4 +1,5 @@
 import { text } from '../core/i18n';
+import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
 import { lostBy } from '../rules/candles';
 import { FULL_DEPTH, GRAVES, daylight, dig, disturbed } from '../rules/pit';
@@ -12,7 +13,7 @@ let field: PitField | null = null;
 /** The one chapter with no jokes and no rush of music. The flea stays silent until the end. */
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
-  await dir.fade(() => dir.after(w.load({ people: ['apprentice', 'oldman'], sets: ['house', 'burial', 'market', 'yard'], flea: true })), `${text.chapters[4]!.when}. ${text.chapters[4]!.role}`);
+  await dir.fade(() => dir.after(w.load(NEEDS[5]!)), `${text.chapters[4]!.when}. ${text.chapters[4]!.role}`);
   field?.group.removeFromParent();
   field = new PitField();
   const p = field;

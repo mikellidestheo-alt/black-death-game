@@ -89,6 +89,11 @@
 .meter i { display: block; height: 15px; border: 2px solid var(--rule); background: #d3bd90; overflow: hidden; }
 .meter i b { display: block; height: 100%; width: 100%; background: repeating-linear-gradient(115deg, #8a1f14 0 5px, #6d150c 5px 7px); transform-origin: left; }
 
+/* A find: a small brass lens that catches the light */
+.glint { position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; color: #2a1a11; background: none; }
+.glint::before { content: ''; position: absolute; inset: 5px; z-index: -1; border-radius: 50%; border: 3px solid #1a0f08; background: radial-gradient(circle at 35% 30%, #fff3cf, #e8bd6a 60%, #b98536); animation: glint 2.4s ease-in-out infinite; }
+@keyframes glint { 0%, 100% { box-shadow: 0 0 0 0 #ffdf9a00; } 50% { box-shadow: 0 0 0 7px #ffdf9a66; } }
+
 /* Yes and no: a woodblock stamp */
 .stamp { position: absolute; left: 50%; top: 30%; z-index: 25; transform: translate(-50%, -50%) rotate(-5deg); display: flex; align-items: center; gap: .6rem; padding: .35rem 1.4rem .5rem; font: 400 2.5rem/1.1 var(--display); color: #f8ecd2; background-image: url('./oak.webp'); border: 3px double #f8ecd2; outline: 6px solid; animation: stamp 1.5s forwards; }
 .stamp.yes { background-color: #245b3c; outline-color: #245b3c; }

@@ -10,6 +10,7 @@ const P: Record<string, string> = {
   sickle: '<path d="M5 21l4-6M9 15C5 9 9 3 18 3c-6 2-7 7-4 11z"/>', spade: '<path d="M12 2v11M8 2h8M7 13h10v4l-5 5-5-5z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>', quick: '<path d="M12 7v5h4"/><circle cx="12" cy="12" r="9"/>', slow: '<path d="M6 3h12M6 21h12M7 3c0 5 10 13 10 18M17 3c0 5-10 13-10 18"/>',
   coin: '<circle cx="12" cy="12" r="8"/><path d="M12 6v12M6 12h12"/>',
   box: '<path d="M4 5.2l15.5-.7.8 15-15.8.6z"/>', boxtick: '<path d="M4 6.2l13-.6M4 6.2l.5 14 15.3-.6-.4-6"/><path d="M7.5 11.5l4.5 5L21.5 3" stroke="#a4281a" stroke-width="3.4"/>',
+  look: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>',
   tick: '<path d="M5 13l5 5L20 6"/>', cross: '<path d="M6 6l12 12M18 6L6 18"/>', dash: '<path d="M5 12h14"/>', home: '<path d="M15 5l-7 7 7 7"/>', book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>', bell: '<path d="M6 17c2-2 1-5 2-8a4 4 0 0 1 8 0c1 3 0 6 2 8zM10 20h4"/>',
   bubonic: '<circle cx="9" cy="13" r="5"/><circle cx="17" cy="9" r="3"/>', pneumonic: '<path d="M12 4v7M12 11c-1-3-7-1-7 7 0 3 6 2 6-1zM12 11c1-3 7-1 7 7 0 3-6 2-6-1z"/>', cold: '<path d="M10 4c0 5-4 7-4 10h7"/><path d="M12 17c0 0-2 2-2 3a2 2 0 0 0 4 0c0-1-2-3-2-3z"/>',
 };

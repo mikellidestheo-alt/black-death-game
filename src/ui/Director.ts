@@ -2,7 +2,8 @@ import { Vector3, type Object3D } from 'three';
 import { text } from '../core/i18n';
 import type { World } from '../game/World';
 import type { Actor } from '../scene/Actor';
-import { answer, type Progress, type Question } from '../rules/progress';
+import { ALL_FINDS, type Find } from '../rules/finds';
+import { answer, saveProgress, type Progress, type Question } from '../rules/progress';
 import { el } from './dom';
 import { icon } from './icons';
 
@@ -28,6 +29,7 @@ export class Director {
   private live: { spot: Spot; node: HTMLElement; ring: HTMLElement | null; under: SVGPathElement; over: SVGPathElement }[] = [];
   private readonly twine = document.createElementNS(SVG, 'svg');
   private fixed: { at: Vector3; node: HTMLElement }[] = [];
+  private glints: { id: Find; at: Vector3; node: HTMLElement }[] = [];
   private timers: { left: number; go: () => void }[] = [];
   private lastCard = '';
   progress!: Progress;
@@ -44,7 +46,7 @@ export class Director {
     const e = new Left('left');
     for (const r of [...this.rejects]) r(e);
     this.rejects.clear(); this.timers = [];
-    this.foot.replaceChildren(); this.side.replaceChildren(); this.twine.replaceChildren(); this.spotBox.replaceChildren(this.twine); this.live = []; this.fixed = [];
+    this.foot.replaceChildren(); this.side.replaceChildren(); this.twine.replaceChildren(); this.spotBox.replaceChildren(this.twine); this.live = []; this.fixed = []; this.glints = [];
     this.goal(''); this.veil.classList.remove('on'); this.root.querySelectorAll('.card-back').forEach((n) => n.remove());
   }
   private until<T>(start: (done: (v: T) => void) => void): Promise<T> {
@@ -65,8 +67,8 @@ export class Director {
     this.veil.textContent = line; this.veil.classList.add('on');
     await this.wait(line ? 1.1 : 0.45);
     await change();
-    this.world.engine.renderer.compile(this.world.engine.scene, this.world.engine.camera);
-    await this.wait(line ? 0.5 : 0.15);
+    await this.after(this.world.engine.ready());
+    await this.wait(line ? 0.35 : 0.12);
     this.veil.classList.remove('on');
   }
 
@@ -162,6 +164,11 @@ export class Director {
     await this.say(who, after(id));
     return id;
   }
+  /** A guess before the answer is shown. It is remembered quietly, and the stamp waits for the reveal. */
+  async hunch(q: Question, prompt: string, list: readonly Option[], right: readonly string[]): Promise<() => void> {
+    const ok = right.includes(await this.choose(prompt, list));
+    return () => this.mark(q, ok);
+  }
   mark(q: Question, right: boolean): void { answer(this.progress, q, right); this.stamp(right); }
   /** A big tick or cross with a word, never colour alone. */
   stamp(right: boolean): void {
@@ -189,6 +196,25 @@ export class Director {
     await this.until<void>((done) => close.addEventListener('click', () => done())).finally(() => back.remove());
   }
 
+  /** Hides small finds in the scene. They never block the story: tap one, or leave it. Returns a way to take them away. */
+  finds(list: Partial<Record<Find, readonly [number, number, number]>>): () => void {
+    const mine = (Object.entries(list) as [Find, readonly [number, number, number]][]).filter(([id]) => !this.progress.finds.includes(id)).map(([id, at]) => {
+      const node = el('button', { type: 'button', class: 'glint', title: text.finds.look, 'aria-label': text.finds.look }, icon('look', 22));
+      const g = { id, at: new Vector3(...at), node: node as HTMLElement };
+      node.addEventListener('click', () => { this.glints = this.glints.filter((x) => x !== g); node.remove(); void this.found(id).catch(() => undefined); });
+      return g;
+    });
+    this.glints.push(...mine); this.spotBox.prepend(...mine.map((m) => m.node));
+    return () => { this.glints = this.glints.filter((x) => !mine.includes(x)); mine.forEach((m) => m.node.remove()); };
+  }
+  private async found(id: Find): Promise<void> {
+    if (!this.progress.finds.includes(id)) { this.progress.finds.push(id); saveProgress(this.progress); }
+    this.world.sounds.play('page');
+    const c = text.finds.list[id], close = el('button', { type: 'button', class: 'next' }, text.ui.continue);
+    await this.modal(el('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title }, el('div', { class: 'words' }, el('span', { class: 'tag' }, icon('look', 20), `${text.finds.tag} ${this.progress.finds.length} ${text.ui.of} ${ALL_FINDS.length}`), el('h2', {}, c.title), el('p', {}, c.text), close)), close);
+    this.focus(this.foot.querySelector<HTMLElement>('button') ?? this.spotBox.querySelector<HTMLElement>('.spot'));
+  }
+
   panel(...nodes: HTMLElement[]): void { this.side.replaceChildren(...nodes); }
   footer(...nodes: HTMLElement[]): void { this.foot.replaceChildren(...nodes); }
   /** Waits for a click on something the chapter built itself. */
@@ -201,9 +227,22 @@ export class Director {
     for (const t of now) { t.left -= dt; if (t.left > 0) this.timers.push(t); else t.go(); }
     this.placeSpots();
   }
+  /** A find shows only where nothing else is, so it can never be tapped by mistake. */
+  private placeGlints(): void {
+    if (!this.glints.length) return;
+    const W = this.root.clientWidth, H = this.root.clientHeight;
+    const busy = [...this.root.querySelectorAll('.foot > *, .side > *, .spot, .goal.on')].map((n) => n.getBoundingClientRect());
+    for (const g of this.glints) {
+      const p = this.world.onScreen(g.at), r = 30;
+      const free = p && p.x > r && p.x < W - r && p.y > 70 + r && p.y < H - r && !busy.some((b) => p.x + r > b.left && p.x - r < b.right && p.y + r > b.top && p.y - r < b.bottom);
+      g.node.style.visibility = free ? 'visible' : 'hidden';
+      if (p) g.node.style.transform = `translate(${(p.x - 24).toFixed(1)}px, ${(p.y - 24).toFixed(1)}px)`;
+    }
+  }
   /** Follows the things in the scene, keeps labels on screen, and nudges them apart. */
   private placeSpots(): void {
     for (const f of this.fixed) { const p = this.world.onScreen(f.at); f.node.style.visibility = p ? 'visible' : 'hidden'; if (p) f.node.style.transform = `translate(${(p.x - f.node.offsetWidth / 2).toFixed(1)}px, ${(p.y - f.node.offsetHeight / 2).toFixed(1)}px)`; }
+    this.placeGlints();
     if (!this.live.length) return;
     const panel = this.side.firstElementChild?.getBoundingClientRect();
     const W = this.root.clientWidth, H = this.root.clientHeight, boxes: { x: number; y: number; w: number; h: number; node: HTMLElement; tie: { x: number; y: number; ring: HTMLElement; paths: SVGPathElement[] } | null }[] = [];
