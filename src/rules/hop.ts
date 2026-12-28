@@ -3,14 +3,20 @@ export interface Aim { dirX: number; dirZ: number; power: number }
 export interface Point { x: number; z: number }
 export interface Bounds { minX: number; maxX: number; minZ: number; maxZ: number }
 
-export const HOP = { minDrag: 18, fullDrag: 190, minDistance: 0.35, maxDistance: 2.1, minHeight: 0.28, maxHeight: 0.95 } as const;
+export const HOP = { minDistance: 0.35, maxDistance: 2.1, minHeight: 0.28, maxHeight: 0.95 } as const;
 
-/** Turns a drag (pixels, screen y down) into a hop. Pull down to spring forwards; left goes left and right goes right (Theo, 28 December 2026). Null when too small. */
-export function aimFromDrag(dx: number, dy: number): Aim | null {
-  const len = Math.hypot(dx, dy);
-  if (!Number.isFinite(len) || len < HOP.minDrag) return null;
-  const power = Math.min(1, (len - HOP.minDrag) / (HOP.fullDrag - HOP.minDrag));
-  return { dirX: dx / len, dirZ: -dy / len, power };
+/** A hop towards the place the player touched. Too far away means the longest hop that way. Null when he is already there. */
+export function aimAt(from: Point, to: Point): Aim | null {
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.hypot(dx, dz);
+  if (!Number.isFinite(d) || d < 0.12) return null;
+  return { dirX: dx / d, dirZ: dz / d, power: Math.min(1, Math.max(0, (d - HOP.minDistance) / (HOP.maxDistance - HOP.minDistance))) };
+}
+
+/** Which of these places lies the way an arrow key points. Offsets are on the screen, y down. -1 when none does. */
+export function pointed(dx: number, dy: number, list: readonly { x: number; y: number }[]): number {
+  let best = -1, high = 0.45;
+  list.forEach((p, i) => { const c = (p.x * dx + p.y * dy) / (Math.hypot(p.x, p.y) * Math.hypot(dx, dy) || 1); if (c > high) { high = c; best = i; } });
+  return best;
 }
 
 export function landing(from: Point, aim: Aim, b: Bounds): Point {

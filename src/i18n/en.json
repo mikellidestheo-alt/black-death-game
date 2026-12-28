@@ -42,7 +42,8 @@
   "story": "The story so far",
   "openChart": "Signs found",
   "menu": "Menu",
-  "close3d": "Close"
+  "close3d": "Close",
+  "yourAnswer": "Your answer"
  },
  "chapters": [
   {
@@ -160,8 +161,8 @@
   }
  },
  "ship": {
-  "hint": "Drag back from anywhere, then let go to hop. Or tap a label.",
-  "hintKeys": "Keys: point with the arrows, hold Space, let go to hop.",
+  "hint": "Tap where you want to land. To aim first, hold, slide, then let go.",
+  "hintKeys": "Keys: press an arrow to hop that way.",
   "hello": "That's me. A real flea is smaller than a grain of rice, but I wanted you to see my face.",
   "goals": {
    "steppe": "Hop onto the cloth",
@@ -183,9 +184,9 @@
    "gascony": "When a rat dies, its fleas need a new home. You will do.",
    "dorset": "Cloth, thread, one flea. Someone in your village is going to unpack me."
   },
-  "scratch": "He's going to scratch. Hop away!",
+  "scratch": "Hop to safety!",
   "dodged": "Missed me!",
-  "hit": "Ow. Flicked across a ship by a thumb. Try again.",
+  "hit": "Ow. Flicked across a ship by a thumb. Look for the safe place and try again.",
   "dodgeCount": "Scratches dodged",
   "question": "So how did the plague reach England?",
   "answers": {
@@ -202,14 +203,13 @@
    "title": "Was it really the flea?",
    "text": "Historians still argue. Plague is caused by a germ that fleas can carry. Rat fleas have long had the blame. One modelling study in 2018 found that human fleas and lice fitted seven of nine outbreaks best, and other historians disagree."
   },
-  "ride": {
-   "left": "Left shoulder",
-   "right": "Right shoulder",
-   "hood": "Hood"
-  },
   "mapNext": "Sail on",
   "open": "1346. A ship is loading in a port on the Black Sea, and somebody small is looking for a lift.",
-  "again": "Hop again"
+  "again": "Hop again",
+  "turnHop": "Your turn! Tap where the flea should hop",
+  "turnDodge": "Watch his hands! Hop to the safe place before he scratches",
+  "danger": "Scratch!",
+  "safe": "Safe"
  },
  "map": {
   "title": "The way to Dorset",
@@ -233,13 +233,9 @@
    "over": "Bread, wool, ale and one happy dog. Nothing went wrong today. Did it?"
   },
   "night": "Your day looked fine. Now look at it my way.",
-  "sight": "Flea sight. Every line joins two people who met. The bells show when.",
-  "key": "The key",
-  "hopLine": "Moving dots: a flea hopped across",
-  "touchLine": "Thin plain line: they only touched",
-  "bell": "Bell number: when they met",
-  "find": "You are itching. Follow the moving dots backwards. Who gave you the flea?",
-  "find2": "And who gave it to {name}?",
+  "sight": "Flea sight! The little hopping marks show how I travelled. Let's follow them back from you.",
+  "find": "Who gave you the flea? Follow the hops and tap that person",
+  "find2": "And who gave it to {name}? Follow the hops",
   "right": {
    "dog": "The dog leaned on you, and one flea moved house.",
    "smith": "The dog sleeps by the smith's warm forge.",
@@ -247,9 +243,9 @@
    "clothseller": "And there she is. Alice unpacked a bale from Melcombe. I was in it."
   },
   "wrong": {
-   "touch": "They touched, but nothing hopped. Look for moving dots.",
-   "later": "Those dots go the other way. Look for an earlier bell.",
-   "none": "Those two never met today. Follow the lines."
+   "touch": "Those two only touched, and nothing hopped. Look at where the hops start.",
+   "later": "That is where the flea went next. Look at where the hops start.",
+   "none": "Those two never met today. Look at where the hops start."
   },
   "question": "Alice was not dirty or wicked. So why did it spread so fast here?",
   "answers": {
@@ -266,8 +262,14 @@
    "title": "Nobody could see it",
    "text": "No one in 1348 knew about germs. The first people to see tiny living things through a lens lived more than 300 years later. The plague germ itself was found in 1894."
   },
-  "nightLook": "Tap the person who gave it",
-  "back": "Follow it back"
+  "turn": "Work backwards. Tap the person the hops come from",
+  "trail": "The flea's trail",
+  "trailHead": "Working back from you",
+  "trailAsk": "Who came before {name}?",
+  "trailWait": "?",
+  "touched": "only touched",
+  "here": "{name}: start here",
+  "whole": "The whole trail, from the bale to you"
  },
  "visit": {
   "summons": "Sir Ranulf's house has fallen sick, so he has paid for a physician. He also orders you to visit a village family.",
@@ -327,7 +329,7 @@
   "picked": "chosen",
   "treat": "It is done. You wash your hands of it. Well, you don't wash your hands. Nobody told you to.",
   "night": "Night. He's asleep, so let's see what you really did. Follow me.",
-  "nightTap": "Hop to each cure to hear the truth",
+  "nightTap": "Hop to a cure",
   "fitYes": "This fits the cause you chose.",
   "fitNo": "This does not fit the cause you chose.",
   "helpWords": {
@@ -369,7 +371,10 @@
   "hunchAfter": {
    "apart": "Only one thing worried me tonight: people staying away.",
    "none": "Three cures, and not one of them bothered me."
-  }
+  },
+  "turnAnswer": "First, a question for you",
+  "turnHop": "Now you're the flea! Tap a cure to hop to it",
+  "cureCount": "{n} of {all} checked"
  },
  "places": {
   "forehead": "Forehead",

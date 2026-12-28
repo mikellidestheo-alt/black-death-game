@@ -27,6 +27,8 @@ export const POSES = {
   cough: { ...A, spine: [18, 0, 0], chest: [12, 0, 0], head: [10, 0, 0], upperR: [-44, 24, 14], lowerR: [-116, 24, 0] },
   lean: { ...A, spine: [16, 0, 0], head: [-8, 0, 0], upperL: [-46, -8, -8], upperR: [-46, 8, 8], lowerL: [-52, -26, 0], lowerR: [-52, 26, 0] },
   sit: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-26, 0, -12], upperR: [-26, 0, 12], lowerL: [-46, -14, 0], lowerR: [-46, 14, 0], spine: [8, 0, 0] },
+  rope: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-30, 0, -12], upperR: [-30, 0, 12], lowerL: [-60, -30, 0], lowerR: [-60, 30, 0], spine: [12, 0, 0], head: [10, 0, 0] },
+  itch: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-62, 34, -10], lowerL: [-118, -34, 0], upperR: [-26, 0, 12], lowerR: [-46, 14, 0], spine: [8, 0, 0], head: [6, -12, -8] },
   lie: { upperL: [-6, 0, -12], upperR: [-6, 0, 12], lowerL: [-18, -14, 0], lowerR: [-18, 14, 0], head: [14, 0, 0], spine: [5, 0, 0] },
   liftArm: { upperR: [-16, 0, -122], lowerR: [-62, 0, -20], upperL: [-6, 0, -12], lowerL: [-18, -14, 0], head: [12, -30, 0], spine: [5, 0, 0] },
   dig: { spine: [26, 0, 0], chest: [10, 8, 0], upperL: [-48, -10, -10], upperR: [-34, 14, 12], lowerL: [-44, -14, 0], lowerR: [-66, 20, 0], thighR: [-26, 0, 0], shinR: [28, 0, 0], thighL: [4, 0, 0], shinL: [10, 0, 0] },
@@ -41,7 +43,9 @@ const here = new Vector3();
 export class Actor extends Rigged {
   pose: PoseName = 'stand';
   /** What they are doing on top of the pose. */
-  busy: 'none' | 'talking' | 'coughing' | 'shivering' | 'digging' | 'scratching' | 'reaping' = 'none';
+  busy: 'none' | 'talking' | 'coughing' | 'shivering' | 'digging' | 'scratching' | 'reaping' | 'ropework' = 'none';
+  /** Which hands scratch. */
+  scratch: 'L' | 'R' | 'both' = 'R';
   still = false;
   asleep = false;
   private target: { to: Vector3; speed: number; done: () => void } | null = null;
@@ -66,7 +70,7 @@ export class Actor extends Rigged {
     this.shadow.visible = false;
     return this.strike('lie', true);
   }
-  standUp(): this { this.body.rotation.x = 0; this.body.position.set(0, 0, 0); this.shadow.visible = true; this.target = null; this.busy = 'none'; this.gaze = null; this.asleep = false; this.setFace('plain'); return this.strike('stand', true); }
+  standUp(): this { this.scratch = 'R'; this.body.rotation.x = 0; this.body.position.set(0, 0, 0); this.shadow.visible = true; this.target = null; this.busy = 'none'; this.gaze = null; this.asleep = false; this.setFace('plain'); return this.strike('stand', true); }
   sitAt(x: number, z: number, facing: number, seat = 0.44): this { this.standUp().place(x, z, facing); this.body.position.y = seat - 1.98 * UNIT + 0.12; return this.strike('sit', true); }
 
   walk(x: number, z: number, speed = 1.35): Promise<void> {
@@ -119,7 +123,12 @@ export class Actor extends Rigged {
     } else if (this.busy === 'reaping') {
       const s = Math.sin(t * 5); this.nudge('chest', 8, s * 26); this.nudge('upperR', -20, s * 24); this.nudge('spine', 22);
     } else if (this.busy === 'scratching') {
-      const s = Math.sin(t * 24); this.nudge('lowerR', s * 9); this.nudge('handR', s * 14);
+      const s = Math.sin(t * 24); for (const k of ['L', 'R']) if (this.scratch === k || this.scratch === 'both') { this.nudge(`lower${k}`, s * 9); this.nudge(`hand${k}`, s * 14); }
+    } else if (this.busy === 'ropework') {
+      // Pulls the strands tight, eases off, and turns the rope over.
+      const pull = Math.max(0, Math.sin(t * 2.1)) * calm, turn = Math.sin(t * 4.2) * calm;
+      this.nudge('lowerL', turn * 5, pull * 24); this.nudge('lowerR', -turn * 5, -pull * 24); this.nudge('upperL', 0, 0, -pull * 9); this.nudge('upperR', 0, 0, pull * 9);
+      this.nudge('handL', turn * 16); this.nudge('handR', -turn * 16); this.nudge('chest', -pull * 3);
     }
     this.morph('talk', mouth);
     if (this.busy !== 'coughing' && this.face !== 'cough') this.morph('cough', 0);

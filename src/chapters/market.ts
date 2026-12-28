@@ -1,14 +1,13 @@
-import { CatmullRomCurve3, Mesh, MeshBasicMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three';
+import { CatmullRomCurve3, ConeGeometry, Mesh, MeshBasicMaterial, RingGeometry, TubeGeometry, Vector3, type Object3D } from 'three';
 import { text } from '../core/i18n';
 import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
-import { MEETINGS, giver, step, type Person } from '../rules/trails';
+import { giver, meetingsOf, other, step, type Person } from '../rules/trails';
 import type { Question } from '../rules/progress';
 import type { Actor, Name } from '../scene/Actor';
 import { Village } from '../scene/outdoors';
 import { prop } from '../scene/props';
 import { chart } from '../ui/chart';
-import { el } from '../ui/dom';
 
 const t = text.market;
 type Errand = keyof typeof t.errands;
@@ -18,6 +17,8 @@ const MODEL: Record<Exclude<Person, 'dog'>, Name> = { you: 'apprentice', smith: 
 const SPOT: Record<Person, [number, number, number]> = { you: [0.1, 1.7, 0.1], baker: [-2.75, -0.7, 0.75], shepherd: [-1.45, -2.3, 0.35], alewife: [0.35, -3.6, 0], clothseller: [2.9, -0.95, -0.7], smith: [2.05, -2.6, -0.45], dog: [1.45, 0.45, -0.5] };
 const BY: Record<Errand, [number, number]> = { baker: [-1.75, 0.15], shepherd: [-0.75, -1.55], alewife: [0.1, -2.55], dog: [0.62, 0.75] };
 let village: Village | null = null;
+/** Where the flea stands when he visits somebody. */
+const beside = (p: Person): [number, number] => [SPOT[p][0] + (SPOT[p][0] > 1 ? -0.62 : 0.62), SPOT[p][1] + 0.55];
 
 export async function play(g: Game): Promise<void> {
   const { dir, world: w } = g;
@@ -29,7 +30,7 @@ export async function play(g: Game): Promise<void> {
   const dog = w.beast('dog').place(...SPOT.dog), wat = who.get('you')!;
   dog.mood = 'idle';
   const head = (p: Person): Vector3 => p === 'dog' ? dog.root.position.clone().add(new Vector3(0, 0.75, 0)) : who.get(p)!.bone('head').getWorldPosition(new Vector3()).add(new Vector3(0, 0.55, 0));
-  const wide = (secs: number): void => w.shot([0.1, 2.5, 7.0], [0.1, 0.9, -1.2], secs);
+  const wide = (secs: number): void => w.shot([0.35, 2.6, 7.5], [0.35, 1.6, -1.2], secs);
   who.get('clothseller')!.strike('folded'); who.get('smith')!.strike('talk').look(who.get('clothseller')!.bone('head'));
   wide(0);
 
@@ -65,54 +66,77 @@ export async function play(g: Game): Promise<void> {
 
   // The same square, the flea's way
   const f = w.flea();
-  const movers: { line: CatmullRomCurve3; dots: Mesh[] }[] = [];
   await dir.fade(() => {
     w.setTime('night'); w.play('flea-night');
     for (const [p, a] of who) { a.place(...SPOT[p]); a.strike('stand', true); a.look(null); }
     f.root.scale.setScalar(1.05); f.root.position.set(-1.35, 0, 1.75); f.root.rotation.y = 0.35; f.setFace('smug'); f.play('idle');
-    w.shot([0.75, 3.3, 6.9], [0.75, 0.75, -0.8], 0);
+    w.shot([0.75, 3.3, 7.6], [0.75, 1.6, -0.8], 0);
   }, text.ui.dark);
   await dir.say('flea', t.night);
-  const hopMat = new MeshBasicMaterial({ color: '#ffc45e', fog: false, toneMapped: false }), hopLine = new MeshBasicMaterial({ color: '#c97a2e', transparent: true, opacity: 0.6, fog: false }), thin = new MeshBasicMaterial({ color: '#bfe6df', transparent: true, opacity: 0.75, fog: false });
-  const ball = new SphereGeometry(0.055, 10, 8);
-  const bells: { text: string; at: Vector3 }[] = [];
-  for (const m of MEETINGS) {
-    const a = head(m.a).setY(m.a === 'dog' ? 0.55 : 1.05), b = head(m.b).setY(m.b === 'dog' ? 0.55 : 1.05), mid = a.clone().add(b).multiplyScalar(0.5); mid.y += m.hopped ? 0.95 : 0.3;
-    const line = new CatmullRomCurve3([a, a.clone().lerp(mid, 0.5).setY(mid.y * 0.62 + a.y * 0.38 + 0.12), mid, b.clone().lerp(mid, 0.5).setY(mid.y * 0.62 + b.y * 0.38 + 0.12), b]);
-    w.add(new Mesh(new TubeGeometry(line, 30, m.hopped ? 0.016 : 0.009, 6), m.hopped ? hopLine : thin));
-    bells.push({ text: String(m.bell), at: line.getPointAt(m.bell === 1 ? 0.27 : m.bell === 3 ? 0.24 : m.bell === 6 ? 0.36 : 0.5).add(new Vector3(0, 0.14, 0)) });
-    if (m.hopped) { const dots = Array.from({ length: 7 }, () => new Mesh(ball, hopMat)); w.add(...dots); movers.push({ line, dots }); }
-  }
-  let clock = 0;
-  w.onUpdate = (dt) => { clock += w.settings.reducedMotion ? 0 : dt; for (const m of movers) m.dots.forEach((d, i) => { const k = (i / 7 + clock * 0.16) % 1; m.line.getPointAt(k, d.position); d.position.y += Math.abs(Math.sin(k * 40)) * 0.05; d.scale.setScalar(0.6 + k * 0.8); }); };
-  const key = (): HTMLElement => {
-    const row = (svg: string, words: string): HTMLElement => { const i = el('span', { 'aria-hidden': 'true' }); i.innerHTML = svg; return el('li', {}, i, el('span', {}, words)); };
-    return el('div', { class: 'chart' }, el('h3', {}, t.key), el('ul', {}, row('<svg width="24" height="14"><circle cx="4" cy="7" r="2.4" fill="#a4591c"/><circle cx="12" cy="7" r="3.2" fill="#a4591c"/><circle cx="20" cy="7" r="4" fill="#a4591c"/></svg>', t.hopLine), row('<svg width="24" height="14"><path d="M1 7h22" stroke="#3f7f78" stroke-width="2"/></svg>', t.touchLine), row('<svg width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff6df" stroke="#2a1a11" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#2a1a11">3</text></svg>', t.bell)));
+  // One carrier at a time. Only that person's meetings are drawn, and the hops run from the giver towards them.
+  const gold = new MeshBasicMaterial({ color: '#ffc45e', fog: false, toneMapped: false }), path = new MeshBasicMaterial({ color: '#c97a2e', transparent: true, opacity: 0.8, fog: false }), thin = new MeshBasicMaterial({ color: '#bfe6df', transparent: true, opacity: 0.6, fog: false });
+  const old = path.clone(); old.opacity = 0.35;
+  const dart = new ConeGeometry(0.075, 0.2, 7).rotateX(Math.PI / 2), lamp = new Mesh(new RingGeometry(0.42, 0.52, 44), new MeshBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: 0.95, depthWrite: false, fog: false }));
+  lamp.rotation.x = -Math.PI / 2; w.add(lamp);
+  const spot = (p: Person): Vector3 => new Vector3(SPOT[p][0], 0.03, SPOT[p][1]);
+  const curve = (a: Person, b: Person, high: number): CatmullRomCurve3 => {
+    const p = head(a).setY(a === 'dog' ? 0.55 : 1.05), q = head(b).setY(b === 'dog' ? 0.55 : 1.05), mid = p.clone().add(q).multiplyScalar(0.5); mid.y += high;
+    return new CatmullRomCurve3([p, p.clone().lerp(mid, 0.5).setY(mid.y * 0.62 + p.y * 0.38 + 0.12), mid, q.clone().lerp(mid, 0.5).setY(mid.y * 0.62 + q.y * 0.38 + 0.12), q]);
   };
-  const quiet = dir.tags(bells);
-  dir.panel(key());
+  let clock = 0, flow: { line: CatmullRomCurve3; darts: Mesh[] } | null = null;
+  w.onUpdate = (dt) => {
+    clock += w.settings.reducedMotion ? 0 : dt; lamp.scale.setScalar(1 + 0.08 * Math.sin(clock * 4.5));
+    flow?.darts.forEach((d, i) => { const k = (i / flow!.darts.length + clock * 0.2) % 1; flow!.line.getPointAt(k, d.position); d.lookAt(d.position.clone().add(flow!.line.getTangentAt(k))); d.position.y += Math.abs(Math.sin(k * Math.PI * 6)) * 0.12; d.scale.setScalar(Math.min(1, k * 8, (1 - k) * 8)); });
+  };
+  const label = (p: Person): string => (p === 'you' ? text.ui.you : text.people[p]), short = (p: Person): string => label(p).split(/,| who| the /)[0]!;
+  const inside = (p: Person): string => (label(p).toLowerCase().startsWith('the') ? label(p).toLowerCase() : short(p));
+  const chain: Person[] = ['you'];
+  const ledger = (): void => dir.panel(chart(t.trail, [...chain.map((p) => ({ icon: 'tick', label: '', found: short(p) as string | null })), ...(giver(chain.at(-1)!) ? [{ icon: 'tick', label: fill(t.trailAsk, { name: inside(chain.at(-1)!).toLowerCase() === 'you' ? 'you' : inside(chain.at(-1)!) }), found: null }] : [])], t.trailHead));
+  ledger();
   await dir.say('flea', t.sight);
+  await dir.turn('answer', t.turn);
+  const known: Object3D[] = [];
 
-  // Back along the trail, one carrier at a time
   let now: Person = 'you';
-  const label = (p: Person): string => (p === 'you' ? text.ui.you : text.people[p]);
   for (let n = 1; giver(now); n++) {
-    const want: Person = giver(now)!, others: Person[] = (Object.keys(SPOT) as Person[]).filter((p) => p !== now);
-    let tries = 0;
-    for (;;) {
-      const pick = (await dir.tap(others.map((p) => ({ id: p, label: label(p).split(/,| who| the /)[0]!, at: () => head(p) })), n === 1 ? t.find : fill(t.find2, { name: label(now).toLowerCase().startsWith('the') ? label(now).toLowerCase() : label(now).split(',')[0]! }))) as Person;
-      const r = step(now, pick);
-      if (!tries++) dir.mark(`trail${n}` as Question, r === 'right'); else dir.stamp(r === 'right');
-      if (r === 'right') break;
-      f.setFace('bored'); await dir.say('flea', t.wrong[r]);
+    const want: Person = giver(now)!, line = curve(want, now, 0.95), extra: Object3D[] = [], signs: { text: string; at: Vector3; kind?: string }[] = [{ text: fill(t.here, { name: short(now) }), at: spot(now).setY(-0.02), kind: 'me' }];
+    lamp.position.copy(spot(now));
+    const darts = Array.from({ length: 6 }, () => new Mesh(dart, gold)); flow = { line, darts };
+    const rail = new Mesh(new TubeGeometry(line, 30, 0.012, 6), path); extra.push(...darts);
+    const others: Person[] = [want];
+    for (const m of meetingsOf(now)) if (!m.hopped && !chain.includes(other(m, now))) {
+      const p = other(m, now), c = curve(p, now, 0.3); others.push(p);
+      extra.push(new Mesh(new TubeGeometry(c, 30, 0.009, 6), thin)); signs.push({ text: t.touched, at: c.getPointAt(0.42).add(new Vector3(0, 0.1, 0)) });
     }
-    f.setFace('delight');
-    await dir.after(w.hopFlea(SPOT[want][0] + (SPOT[want][0] > 1 ? -0.62 : 0.62), SPOT[want][1] + 0.55));
+    // Always at least three people to choose from.
+    for (const p of ['baker', 'alewife', 'shepherd', 'clothseller', 'smith'] as Person[]) if (others.length < 3 && !others.includes(p) && !chain.includes(p)) others.push(p);
+    w.add(rail, ...extra);
+    const quiet = dir.tags(signs);
+    let tries = 0;
+    try {
+      for (;;) {
+        dir.goal(n === 1 ? t.find : fill(t.find2, { name: inside(now) }), 'look');
+        const pick = (await dir.tap(others.map((p) => ({ id: p, label: short(p), at: () => head(p), kind: tries && p === want ? 'safe' : '' })))) as Person;
+        dir.goal('');
+        const r = step(now, pick);
+        if (!tries++) dir.mark(`trail${n}` as Question, r === 'right'); else dir.stamp(r === 'right');
+        if (r === 'right') break;
+        f.setFace('bored'); await dir.say('flea', t.wrong[r]);
+      }
+    } finally { quiet(); for (const o of extra) o.removeFromParent(); flow = null; }
+    known.push(rail); rail.material = old;
+    f.setFace('delight'); chain.push(want); ledger(); lamp.position.copy(spot(want));
+    await dir.after(w.hopFlea(...beside(want)));
     await dir.say('flea', t.right[want as keyof typeof t.right]);
     now = want;
   }
-  quiet(); dir.panel(); f.setFace('smug');
-  w.shot([1.6, 2.0, 4.2], [2.0, 0.95, -0.9], 1.6);
+  // Then the whole journey again, the right way round: from the bale to you.
+  dir.goal(t.whole, 'leap');
+  for (const p of [...chain].reverse().slice(1)) { lamp.position.copy(spot(p)); await dir.after(w.hopFlea(...beside(p))); await dir.wait(0.25); }
+  await dir.wait(0.5);
+  dir.goal(''); lamp.visible = false; for (const o of known) o.removeFromParent();
+  dir.panel(); f.setFace('smug'); f.root.position.set(SPOT.clothseller[0] - 0.62, 0, SPOT.clothseller[1] + 0.55);
+  w.shot([1.7, 2.5, 5.6], [1.9, 0.15, -0.9], 1.6);
   await dir.question('pattern', t.question, (['hands', 'close', 'bad'] as const).map((k) => ({ id: k, label: t.answers[k] })), 'close', (id) => t.after[id as keyof typeof t.after]);
   await dir.card(t.card);
 }

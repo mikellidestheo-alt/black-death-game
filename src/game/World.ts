@@ -1,4 +1,4 @@
-import { Object3D, PointLight, Vector3 } from 'three';
+import { Object3D, PerspectiveCamera, PointLight, Vector3 } from 'three';
 import type { Engine } from '../core/Engine';
 import type { Music, Track } from '../core/Music';
 import type { Settings } from '../core/settings';
@@ -9,12 +9,16 @@ import { reflections } from '../scene/air';
 import { Flea } from '../scene/Flea';
 import { setLook, type TimeOfDay } from '../scene/look';
 import { Puff, type Place } from '../scene/Place';
+import type { Keep } from '../rules/layout';
 import { filesFor } from './needs';
 import { loadSet, type SetName } from '../scene/props';
 
 export type P3 = readonly [number, number, number];
 export interface Needs { people?: readonly Name[]; beasts?: readonly BeastName[]; sets?: readonly SetName[]; flea?: boolean }
 
+/** Somebody on the screen: the box round them, the box round their face, and where their words come from. */
+export interface Seen { root: Object3D; face: Keep; body: Keep }
+const p3 = new Vector3(), up = new Vector3();
 const ease = (t: number): number => t * t * (3 - 2 * t);
 
 /** The place on show, everybody in it, and the camera. */
@@ -134,6 +138,50 @@ export class World {
     return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * c.clientWidth, y: (-v.y * 0.5 + 0.5) * c.clientHeight };
   }
 
+  /** Where the camera will be when it stops, so words can be placed once and then left alone. */
+  private readonly ahead = new PerspectiveCamera();
+  /** Everybody in view, as boxes on the screen. */
+  seen(): Seen[] {
+    const c = this.engine.renderer.domElement, W = c.clientWidth, H = c.clientHeight, cam = this.ahead, out: Seen[] = [];
+    const k = H / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    const box = (list: { p: Vector3; r: number }[], cost: number): Keep | null => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const { p, r } of list) {
+        const deep = -p3.copy(p).applyMatrix4(cam.matrixWorldInverse).z; if (deep < 0.1) continue;
+        p3.copy(p).project(cam); const x = (p3.x * 0.5 + 0.5) * W, y = (-p3.y * 0.5 + 0.5) * H, s = (r * k) / deep;
+        x0 = Math.min(x0, x - s); y0 = Math.min(y0, y - s); x1 = Math.max(x1, x + s); y1 = Math.max(y1, y + s);
+      }
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W, x1); y1 = Math.min(H, y1);
+      return x1 - x0 > 4 && y1 - y0 > 4 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cost } : null;
+    };
+    const add = (root: Object3D, face: Keep | null, body: Keep | null): void => { if (body) out.push({ root, body, face: face ?? { ...body, cost: 0 } }); };
+    for (const a of [...this.cast.values(), ...this.herd.values()]) {
+      if (!a.root.visible || a.root.parent !== this.engine.scene) continue;
+      const person = a instanceof Actor, head = a.bone('head').getWorldPosition(new Vector3());
+      if (person) { up.set(0, 0.2, 0).applyQuaternion(a.body.getWorldQuaternion(a.body.quaternion.clone())); head.add(up); }
+      add(a.root, box([{ p: head, r: person ? 0.25 : 0.12 }], 110), box([{ p: head, r: person ? 0.25 : 0.12 }, ...a.bonesAt().map((p) => ({ p, r: person ? 0.12 : 0.08 }))], person ? 45 : 30));
+    }
+    const f = this.fleaNow?.root;
+    if (f?.visible && f.parent === this.engine.scene) {
+      const s = f.scale.x, at = (y: number, r: number): { p: Vector3; r: number } => ({ p: f.position.clone().add(new Vector3(0, y * s, 0)), r: r * s });
+      add(f, box([at(0.44, 0.2)], 110), box([at(0.44, 0.2), at(0.16, 0.24)], 60));
+    }
+    return out;
+  }
+
+  private aimCamera(cam: PerspectiveCamera, pos: Vector3, look: Vector3, sway = 0, knock = 0): void {
+    const wide = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect, back = Math.min(1.75, Math.max(1, 0.47 / wide));
+    cam.position.copy(pos).sub(look).multiplyScalar(back).add(look);
+    cam.position.x += Math.sin(this.clock * 0.31) * 0.03 * sway; cam.position.y += Math.sin(this.clock * 0.23) * 0.02 * sway - knock;
+    cam.lookAt(look);
+    // On an upright screen the camera stands further back, so ignore anything (a post, a wall) that got between, and
+    // lower the picture a little to leave the top for the notes.
+    const c = this.engine.renderer.domElement;
+    cam.near = back > 1.02 ? Math.max(0.05, cam.position.distanceTo(look) * (1 - 1 / back) * 0.95) : 0.05;
+    if (cam.aspect < 0.75) cam.setViewOffset(c.clientWidth, c.clientHeight, 0, -c.clientHeight * 0.09, c.clientWidth, c.clientHeight); else if (cam.view?.enabled) cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  }
+
   private update(dt: number): void {
     this.clock += dt;
     this.place?.update(dt);
@@ -147,17 +195,9 @@ export class World {
     m.t = Math.min(1, m.t + dt / m.secs);
     const k = ease(m.t), cam = this.engine.camera;
     this.at.pos.lerpVectors(this.from.pos, this.to.pos, m.t >= 1 ? 1 : k); this.at.look.lerpVectors(this.from.look, this.to.look, m.t >= 1 ? 1 : k);
-    const wide = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
-    const back = Math.min(1.75, Math.max(1, 0.47 / wide));
-    cam.position.copy(this.at.pos).sub(this.at.look).multiplyScalar(back).add(this.at.look);
-    if (!this.settings.reducedMotion) { cam.position.x += Math.sin(this.clock * 0.31) * 0.03; cam.position.y += Math.sin(this.clock * 0.23) * 0.02; }
-    if (this.shake > 0.0005) { cam.position.y -= this.shake * Math.cos(this.clock * 55); this.shake *= Math.exp(-dt * 11); }
-    cam.lookAt(this.at.look);
-    // On an upright screen the camera stands further back, so ignore anything (a post, a wall) that got between, and
-    // lower the picture a little to leave the top for the notes.
-    const c = this.engine.renderer.domElement, tall = cam.aspect < 0.75;
-    cam.near = back > 1.02 ? Math.max(0.05, cam.position.distanceTo(this.at.look) * (1 - 1 / back) * 0.95) : 0.05;
-    if (tall) cam.setViewOffset(c.clientWidth, c.clientHeight, 0, -c.clientHeight * 0.09, c.clientWidth, c.clientHeight); else if (cam.view?.enabled) cam.clearViewOffset();
-    cam.updateProjectionMatrix();
+    const knock = this.shake > 0.0005 ? this.shake * Math.cos(this.clock * 55) : 0; this.shake *= Math.exp(-dt * 11);
+    this.aimCamera(cam, this.at.pos, this.at.look, this.settings.reducedMotion ? 0 : 1, knock);
+    this.ahead.fov = cam.fov; this.ahead.aspect = cam.aspect;
+    this.aimCamera(this.ahead, this.to.pos, this.to.look); this.ahead.updateMatrixWorld();
   }
 }

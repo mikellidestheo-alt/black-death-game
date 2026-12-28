@@ -31,6 +31,10 @@
   .say::before { inset: -7px -9px -8px -8px; }
   .say p { font-size: 1.06em; line-height: 1.2; }
   .say strong { top: -1.35rem; font-size: 1.12em; }
+  .float { max-width: min(23rem, calc(100% - 24px)); }
+  .float.wide, .float.full { width: min(38rem, calc(100% - 24px)); }
+  .turn { font-size: 1.3rem; padding: .5rem 1.1rem .6rem .9rem; }
+  .ask .yours { top: -1.5rem; font-size: 1em; }
   .seal { width: 50px; height: 48px; }
   .seal::after { width: 31px; height: 20px; }
   .ask { padding: .4rem .5rem .55rem; }
@@ -39,6 +43,10 @@
   .option { padding: .2rem .8rem .25rem; gap: .5rem; }
   .next.wide { margin-top: 6px; }
   .spot { padding: .15rem .7rem .2rem 1.6rem; max-width: 11rem; }
+  .spot.danger { width: 56px; height: 56px; }
+  .spot.danger::before { background: radial-gradient(circle, #a2210f 0 19px, #1a0f08 19.5px 22px, transparent 22.5px), conic-gradient(#ffcf7a var(--left, 100%), #3a1a10 0); }
+  .spot.danger .icon { width: 28px; height: 28px; }
+  .spot.danger span { font-size: .8em; }
   .side { top: calc(66px + env(safe-area-inset-top)); right: calc(9px + env(safe-area-inset-right)); width: 13rem; }
   .chart { padding: .6rem .7rem .55rem 1.35rem; transform: none; }
   .chart::before { background: linear-gradient(90deg, transparent .95rem, #a4382a88 .95rem calc(.95rem + 1.5px), transparent calc(.95rem + 1.5px)), url('./vellum.webp'), linear-gradient(168deg, var(--vellum) 30%, var(--vellum-dark)); border-width: 7px; border-image-width: 7px; }
@@ -88,5 +96,5 @@
   .turnme { display: block; font-size: .95em; color: var(--plaster-dim); }
 }
 body.calm *, body.calm *::before, body.calm *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; }
-body.calm .stamp { animation: none !important; }
+body.calm .stamp, body.calm .turn, body.calm .spot.safe { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

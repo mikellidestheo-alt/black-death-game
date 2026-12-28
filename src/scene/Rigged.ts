@@ -93,6 +93,9 @@ export class Rigged {
 
   bone(name: string): Object3D { return this.joints.get(name)?.bone ?? this.body; }
 
+  /** Where every joint is in the scene. */
+  bonesAt(): Vector3[] { return [...this.joints.values()].map((j) => j.bone.getWorldPosition(new Vector3())); }
+
   /** Fixes an object to a bone, placed by model units (one unit is 27.5 cm; y up, z forward). */
   attach(name: string, o: Object3D, at: [number, number, number], scale = 1): void {
     const bone = this.bone(name);

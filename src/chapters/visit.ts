@@ -48,7 +48,7 @@ async function examine(g: Game, id: PatientId, p: Actor, c: Cast, shown: (place:
     draw();
     const at = spotAt(p, place, flask)();
     w.shot(place === 'flask' ? [at.x - 0.15, at.y + 0.35, at.z + 1.35] : id === 'walter' ? [at.x + 0.25, at.y + 0.15, at.z + 1.35] : [at.x + 0.3, at.y + 0.95, at.z + 1.15], [at.x + 0.08, at.y - 0.02, at.z], 0.8);
-    await dir.say(null, notes[place]!);
+    await dir.say(null, notes[place]!, undefined, at);
     // Step back whenever the flask comes before or after, or the next label could be behind the camera.
     if (PATIENTS[id].places.includes('flask') && found.size < PATIENTS[id].places.length && (place === 'flask' || !found.has('flask'))) w.shot([0.55, 1.55, 2.2], [-0.85, 0.85, -0.7], 0.9);
   }
@@ -98,7 +98,7 @@ export async function play(g: Game): Promise<void> {
   const r = room;
   const flask = prop('flask', 0.55, 0.47, 0.35, 0, 0.8); 
   r.blanket.visible = r.bed.visible = true; r.cloth.visible = false; r.table.visible = r.stool.visible = true;
-  w.go(r, 'day'); w.add(flask); w.play('village-day'); w.sounds.loop('fire');
+  w.go(r, 'day'); w.add(flask); w.play('sickroom'); w.sounds.loop('fire');
 
   const doc = w.person('physician').standUp().place(0.35, 1.0, 0.5), maud = w.person('wisewoman').standUp().place(-1.98, -0.55, 1.2), lord = w.person('lord').standUp().place(1.5, 0.35, -0.6);
   const hob = w.person('hob').standUp().lieAt(BED.x, r.bedTop + 0.1, BED.z);
@@ -232,27 +232,29 @@ export async function play(g: Game): Promise<void> {
 
   // 8. That night
   await dir.fade(() => {
-    w.setTime('night'); w.play('flea-night'); w.hide(doc, maud); hob.busy = 'none'; hob.asleep = true; hob.setFace('plain');
+    w.setTime('night'); w.play('sickroom'); w.hide(doc, maud); hob.busy = 'none'; hob.asleep = true; hob.setFace('plain');
     hob.skin.pale.value = m.helped < 0 ? 0.6 : 0;
     const f = w.flea(); f.root.scale.setScalar(0.62); f.root.position.set(0.1, 0, 1.25); f.root.rotation.y = 0.35; f.setFace('smug');
-    w.shot([0.6, 0.85, 3.2], [-0.15, 0.62, 0.1], 0);
+    w.shot([1.0, 0.9, 3.5], [0.65, 0.62, 0.1], 0);
   }, text.ui.dark);
   const f = w.flea();
   await dir.say('flea', t.night);
+  await dir.turn('answer', t.turnAnswer);
   const reveal = await dir.hunch('hunch-cure', t.hunch, [...cures.map((k) => ({ id: k as string, label: text.cures[k].name, icon: k })), { id: 'none', label: t.hunchNone, icon: 'dash' }], [cures.includes('apart') ? 'apart' : 'none']);
   // The flea goes to each cure himself, hop by hop. A label does it in one tap.
   const hop = new HopControl(w, f, { minX: -0.7, maxX: 1.4, minZ: 0.1, maxZ: 1.6 }, 0.62), was = w.onUpdate;
-  hop.put(0.1, 0, 1.25); hop.distance = 2.3; hop.lookAbove = 0.12;
+  hop.put(0.1, 0, 1.25); hop.distance = 2.5; hop.lookAbove = 0.24;
   w.onUpdate = (dt) => { was?.(dt); hop.update(dt); };
   const landAt = (l: (typeof laid)[number]): Vector3 => l.cure === 'chicken' || l.cure === 'toad' ? new Vector3(-0.68, r.bedTop + 0.02, l.cure === 'toad' ? -0.3 : -0.05) : new Vector3(l.at.x - 0.05, 0, l.at.z + 0.5);
   const left = new Map<string, Target>(laid.map((l) => [l.cure, { id: l.cure, at: () => landAt(l), r: 0.45 }]));
+  await dir.turn('hop', t.turnHop);
   try {
     while (left.size) {
-      hop.targets = [...left.values()]; hop.frozen = false; dir.panel(); dir.goal(t.nightTap);
+      hop.targets = [...left.values()]; hop.frozen = false; dir.panel(); dir.goal(`${t.nightTap} (${fill(t.cureCount, { n: laid.length - left.size, all: laid.length })})`, 'leap');
       dir.footer(el('p', { class: 'hint' }, matchMedia('(pointer: coarse)').matches ? text.ship.hint : `${text.ship.hint} ${text.ship.hintKeys}`));
       let pick = '';
       hop.onLand = (x) => { if (x) pick = x.id; };
-      const spots = dir.spots(laid.filter((l) => left.has(l.cure)).map((l) => ({ id: l.cure, label: text.cures[l.cure].name, icon: l.cure, at: l.at, ring: true })), (id) => hop.hopTo(left.get(id)!), false);
+      const spots = dir.spots(laid.filter((l) => left.has(l.cure)).map((l) => ({ id: l.cure, label: text.cures[l.cure].name, icon: l.cure, at: () => landAt(l).add(new Vector3(0, 0.44, 0)) })), (id) => hop.hopTo(left.get(id)!), false);
       try { await dir.when(() => !!pick); } finally { spots.close(); dir.footer(); dir.goal(''); hop.onLand = () => undefined; hop.frozen = true; }
       left.delete(pick);
       const k = pick as Cure, h = help(k);
