@@ -5,6 +5,7 @@ import { Music } from './core/Music';
 import { loadSettings } from './core/settings';
 import { Sounds } from './core/Sounds';
 import { Game } from './game/Game';
+import { NEEDS } from './game/needs';
 import { World } from './game/World';
 import { loadProgress } from './rules/progress';
 import { Director } from './ui/Director';
@@ -46,12 +47,13 @@ function start(): void {
   addEventListener('pointerup', wake); addEventListener('keyup', wake);
 
   engine.start();
-  const first = world.load({ flea: true, sets: ['house', 'market', 'burial', 'yard'] });
-  first.then(() => {
-    const n = Number(params.get('chapter'));
-    if (params.has('debug') && n) game.play(n); else game.title();
-    setTimeout(() => { loading.classList.add('done'); setTimeout(() => loading.remove(), 700); }, 250);
-  }, (e: unknown) => { console.error(e); status.textContent = text.loadError; });
+  world.load(NEEDS[0]!).catch((e: unknown) => { console.error(e); status.textContent = text.loadError; });
+  const n = Number(params.get('chapter'));
+  if (params.has('debug') && n) game.play(n); else game.title();
+  {
+    // The cover lifts when there is something behind it to see.
+    const look = setInterval(() => { if (!dir.root.querySelector('.screen, .veil.on, .say')) return; clearInterval(look); setTimeout(() => { loading.classList.add('done'); setTimeout(() => loading.remove(), 700); }, 120); }, 50);
+  }
 
   if (params.has('debug')) {
     engine.pace = Number(params.get('pace')) || 1;

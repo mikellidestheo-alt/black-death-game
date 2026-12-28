@@ -1,7 +1,8 @@
 import {
-  BoxGeometry, BufferAttribute, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector3, type Object3D, type Scene,
+  AdditiveBlending, BoxGeometry, BufferAttribute, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, type Object3D, type Scene,
 } from 'three';
 import type { Mood } from '../core/Graphics';
+import { texturesReady } from '../core/surfaces';
 import { UNIT } from './Actor';
 import { Kit, blades, seeded, skin, worldUV, xf } from './build';
 import { fitSun } from './look';
@@ -38,7 +39,7 @@ export class Sickroom extends Place {
     const hearth = k.build(); hearth.position.set(0.95, 0, -1.05);
     const pot = prop('cauldron', 0.95, 0.2, -1.05, 0.5, 0.62);
     this.fire.group.position.set(0.95, 0.15, -0.9); this.steam.points.position.set(0.95, 0.52, -1.05);
-    const straw = blades(90, () => [(r() - 0.5) * 4.4, 0.005, (r() - 0.5) * 3.2, 0.4 + r() * 0.6], 0.13, '#b8984e');
+    const straw = blades(90, () => [(r() - 0.5) * 4.4, 0.005, (r() - 0.5) * 3.2, 0.6 + r() * 0.6], 0.17, '#d0ab5c', 'straw');
     this.group.add(hearth, pot, this.fire.group, this.steam.points, straw, prop('chest', 2.05, 0, -1.55, -0.35, 0.9), prop('jug', -2.2, 0, 0.45, 0, 1.1), prop('sack', -1.85, 0, 0.95, 0.4, 0.62), prop('broom', 2.42, 0, -0.55, 0.3), prop('bucket', 0.12, 0, -1.8, 0.5, 0.8), prop('bowl', 1.0, 2.56 * UNIT * 0.92 + 0.03, 0.36, 0, 0.7));
     for (const [x, z] of [[-1.9, -1.98], [-1.5, -2.02], [-0.35, -2.0], [1.75, -2.0], [2.15, -1.95]] as const) { const h = prop('herbs', x, 2.14, z, x * 3, 0.62); h.rotation.x = Math.PI; this.group.add(h); }
     this.cloth = spottedCloth(); this.cloth.visible = false; this.group.add(this.cloth);
@@ -47,6 +48,7 @@ export class Sickroom extends Place {
     const m = this.room.setTime(t === 'day' ? 'day' : 'night');
     fitSun(this.room.sun, new Vector3(1.5, 3.1, -3.4), new Vector3(0, 0.6, 0), 4.2);
     scene.background = new Color(t === 'day' ? '#15100b' : '#0c1716'); scene.fog = new Fog(t === 'day' ? '#2b2119' : '#10201f', 7, 15);
+    this.air = t === 'day' ? { top: '#3a2a1e', low: '#8a6a48', earth: '#3a281a', glow: '#e8f6ea', from: [0.7, 1.2, -2], size: 14 } : { top: '#16201f', low: '#2f4a48', earth: '#201812', glow: '#ff9a4a', from: [0.9, 0.2, 0.8], size: 10 };
     if (this.fire.light) this.fire.light.userData['power'] = t === 'day' ? 1.6 : 1.1;
     return m;
   }
@@ -115,7 +117,7 @@ export class Hold extends Place {
     this.sway.add(k.build());
     const add = (...o: Object3D[]): void => { this.sway.add(...o); };
     add(prop('crate', -2.05, 0, -2.3, 0.1), prop('crate', -2.0, 0.6, -2.35, 0.3, 0.85), prop('barrel', -1.3, 0, -2.7, 0), prop('bale', -2.0, 0, -1.4, 1.3), prop('sack', -1.35, 0, -2.0, 0, 0.9));
-    add(prop('crate', 2.0, 0, -2.7, -0.2), prop('barrel', 2.2, 0, -1.75, 0), prop('barrel', 1.45, 0, -3.1, 0.5), prop('sack', 1.5, 0, -2.25, 1, 0.9), prop('sack', 2.3, 0, -1.05, 2, 0.8), prop('cloth', -2.05, 1.15, -2.3, 0.3, 0.9), prop('ropecoil', 1.95, 0.0, 1.2, 0, 1.15), prop('ropecoil', -2.15, 0, 1.1, 0.7, 1.0), prop('ropecoil', 2.1, 0.62, -2.7, 0, 0.7), prop('bale', 0.75, 0, -3.3, 0.1, 0.9), prop('jug', -1.65, 0, 0.55, 0, 1.0));
+    add(prop('crate', 2.0, 0, -2.7, -0.2), prop('barrel', 2.2, 0, -1.75, 0), prop('barrel', 1.45, 0, -3.1, 0.5), prop('sack', 1.5, 0, -2.25, 1, 0.9), prop('sack', 2.3, 0, -1.05, 2, 0.8), prop('cloth', -2.05, 1.15, -2.3, 0.3, 0.9), prop('ropecoil', 1.95, 0.0, 1.2, 0, 1.15), prop('ropecoil', -2.15, 0, 1.1, 0.7, 1.0), prop('ropecoil', 2.1, 0.62, -2.7, 0, 0.7), prop('bale', 0.75, 0, -3.3, 0.1, 0.9), prop('sack', -1.75, 0, 0.5, 0.8, 0.8));
     const l = prop('lantern', 0, -1.0, 0, 0, 1.05); this.flame.group.position.y = -0.76;
     const cord = new Mesh(new CylinderGeometry(0.012, 0.012, 1.0, 5), skin('bark')); cord.position.y = 0.35; this.lantern.add(cord, l, this.flame.group); this.lantern.position.set(0.25, 2.62, -1.0);
     add(this.lantern);
@@ -143,8 +145,23 @@ export class ChurchInside extends Place {
   private readonly moon = new DirectionalLight('#8fe0dc', 2.0);
   private readonly key = new DirectionalLight('#ffd2a0', 0.7);
   private readonly flames: Flame[] = [];
+  /** Sunlight standing in the dusty air under the south windows. */
+  private readonly rays = new ShaderMaterial({
+    transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { uColor: { value: new Color('#ffe3b0') }, uPower: { value: 0.2 }, uTime: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 uColor; uniform float uPower; uniform float uTime; varying vec2 vUv;
+      void main(){ float side = smoothstep(0.0, 0.5, vUv.x) * smoothstep(1.0, 0.5, vUv.x), dust = 0.8 + 0.2 * sin(vUv.x * 17.0 + uTime * 0.25) * sin(vUv.y * 5.0 - uTime * 0.18);
+        gl_FragColor = vec4(uColor, side * dust * smoothstep(0.0, 0.35, vUv.y) * (0.35 + 0.65 * vUv.y) * uPower); }`,
+  });
+  private readonly dust = new Specks(70, new Vector3(8, 4, 6), new Vector3(0.03, 0.03, 0.01), '#ffe2b0', 0.028, 0.5, true);
   constructor() {
     super();
+    for (const z of [-4.2, -1]) for (const o of [-0.25, 0, 0.25]) {
+      const g = new PlaneGeometry(1, 1), p = g.getAttribute('position');
+      p.setXYZ(0, -5.1, 3.9, z - 0.42 + o); p.setXYZ(1, -5.1, 3.9, z + 0.42 + o); p.setXYZ(2, 0.6, 0.02, z - 1.5 + o * 1.6); p.setXYZ(3, 0.6, 0.02, z + 0.1 + o * 1.6);
+      const m = new Mesh(g, this.rays); m.renderOrder = 2; this.group.add(m);
+    }
+    this.dust.points.position.set(-1, 0.3, -1.5); this.group.add(this.dust.points);
     const k = new Kit(), r = seeded(15);
     k.box('stone', 16, 0.1, 16, 0, -0.05, -1, [0, 0, 0], 0.5).box('stone', 14, 7, 0.4, 0, 3.4, -7.2, [0, 0, 0], 0.32).box('stone', 0.4, 7, 14, -5.4, 3.4, -1, [0, 0, 0], 0.32).box('stone', 0.4, 7, 14, 5.4, 3.4, -1, [0, 0, 0], 0.32);
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
@@ -164,7 +181,7 @@ export class ChurchInside extends Place {
     this.group.add(k.build());
     const spots: [number, number, number, number][] = [[-0.65, 1.06, -6.05, 0], [0.65, 1.06, -6.05, 5], [-2.55, 0.3, 0.55, 5], [-2.8, 0.3, 0.75, 0], [2.6, 0.3, 0.6, 0], [2.6, 0.3, -2.5, 4], [-2.6, 0.3, -2.4, 0], [2.85, 0.3, 0.4, 0], [-2.45, 0.3, -5.5, 0]];
     for (const [x, y, z, p] of spots) { const f = new Flame(0.03, p, 6), h = 0.55 + r() * 0.3; f.group.position.set(x, y + 0.38 * h, z); this.flames.push(f); this.group.add(prop('candle', x, y, z, r() * 6, h), f.group); }
-    this.group.add(blades(160, () => [(r() - 0.5) * 7, 0.01, -5 + r() * 7, 0.4 + r() * 0.5], 0.14, '#b8984e'), prop('barrel', -4.4, 0, 0.6), prop('crate', 4.4, 0, 0.3, 0.3), prop('crate', 4.4, 0, -0.9, 0.1, 0.8), prop('baskets', -3.9, 0, -1.6, 0.3), prop('table', 4.4, 0, -3, 1.5, 0.8));
+    this.group.add(blades(160, () => [(r() - 0.5) * 7, 0.01, -5 + r() * 7, 0.6 + r() * 0.6], 0.17, '#d0ab5c', 'straw'), prop('barrel', -4.4, 0, 0.6), prop('crate', 4.4, 0, 0.3, 0.3), prop('crate', 4.4, 0, -0.9, 0.1, 0.8), prop('baskets', -3.9, 0, -1.6, 0.3), prop('table', 4.4, 0, -3, 1.5, 0.8));
     this.group.add(this.hemi, this.moon, this.moon.target, this.key, this.key.target);
     this.key.position.set(-2, 3, 7);
   }
@@ -173,10 +190,12 @@ export class ChurchInside extends Place {
     fitSun(this.moon, new Vector3(-5, 5.4, 1.5), new Vector3(0, 0.8, -1.5), 5.5);
     this.moon.color.set(day ? '#ffe7bd' : '#8fe0dc'); this.moon.intensity = day ? 2.6 : 1.4; this.hemi.intensity = day ? 1.25 : 0.85;
     skin('glow').color.set(day ? '#8fc4bd' : '#2f6a70'); setGlow(day ? 0.12 : 0.06);
+    this.air = { top: '#2a3434', low: '#5a6660', earth: '#2a221a', glow: day ? '#ffe7bd' : '#8fe0dc', from: [-5, 5.4, 1.5], size: 12 };
+    this.rays.uniforms['uPower']!.value = day ? 0.12 : 0.08; (this.rays.uniforms['uColor']!.value as Color).set(day ? '#ffe3b0' : '#7fd0cc');
     scene.background = new Color('#122022'); scene.fog = new Fog('#182a2c', 8, 22);
     return { exposure: 1.1, shadowTint: [0.88, 1, 1.07], highlightTint: [1.1, 1.01, 0.88], vignette: 0.32, bloom: 0.3 };
   }
-  override update(dt: number): void { super.update(dt); for (const f of this.flames) f.update(dt); }
+  override update(dt: number): void { super.update(dt); for (const f of this.flames) f.update(dt); if (this.still) return; this.rays.uniforms['uTime']!.value = this.clock; this.dust.update(this.clock); }
 }
 
 /** One patch of plaster, a candle and a nail (picture 44). Words are scratched into it. */
@@ -205,12 +224,13 @@ export class ChurchWall extends Place {
     this.side.position.set(4, 2.5, 3);
     this.group.add(wall, prop('candle', -0.92, 0.59, 0.55, 0.4, 0.82), this.flame.group, nail, head, this.hemi, this.side);
     this.draw();
+    void texturesReady().then(() => this.draw());
   }
   setTime(_t: TimeOfDay, scene: Scene): Mood { scene.background = new Color('#101c1d'); scene.fog = new Fog('#101c1d', 4, 9); return { exposure: 1.15, shadowTint: [0.88, 1, 1.06], highlightTint: [1.1, 1, 0.86], vignette: 0.36, bloom: 0.24 }; }
   write(lines: string[], all = false): void { const before = this.lines.join('').length; this.lines = lines; this.shown = all ? 999 : before; this.draw(); }
   private draw(): void {
     const g = this.canvas.getContext('2d')!, b = this.bump.getContext('2d')!, img = skin('plaster');
-    for (const [c, m] of [[g, img.map!], [b, img.bumpMap!]] as const) { c.globalAlpha = 1; const im = m.image as HTMLCanvasElement; for (let x = 0; x < 1024; x += 512) for (let y = 0; y < 720; y += 512) c.drawImage(im, x, y); }
+    for (const [c, m] of [[g, img.map!], [b, img.bumpMap!]] as const) { c.globalAlpha = 1; const im = m.image as HTMLImageElement | null; if (im) for (let x = 0; x < 1024; x += 512) for (let y = 0; y < 720; y += 512) c.drawImage(im, x, y, 512, 512); }
     g.fillStyle = 'rgba(226,214,188,.42)'; g.fillRect(0, 0, 1024, 720);
     let left = this.shown;
     this.lines.forEach((l, i) => {

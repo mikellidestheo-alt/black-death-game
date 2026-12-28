@@ -26,13 +26,16 @@ describe('quality', () => {
     expect(startLevel('auto', { touch: true, ipad: false })).toBe('low');
     expect(startLevel('medium', { touch: true, ipad: false })).toBe('medium');
   });
-  it('steps down one level at a time when slow, and stays put when fast', () => {
+  it('softens the picture first, then steps down a level, and stays put when fast', () => {
     const run = (dt: number, level: 'high' | 'medium' | 'low') => {
       const d = new Watchdog();
       let l: 'high' | 'medium' | 'low' = level;
-      for (let i = 0; i < 160; i++) l = d.frame(dt, l);
+      for (let i = 0; i < 260; i++) l = d.frame(dt, l);
       return l;
     };
+    const d = new Watchdog(); let l: 'high' | 'medium' | 'low' = 'high';
+    for (let i = 0; i < 65; i++) l = d.frame(1 / 20, l);
+    expect([l, d.step]).toEqual(['high', 1]);
     expect(run(1 / 20, 'high')).toBe('medium');
     expect(run(1 / 20, 'medium')).toBe('low');
     expect(run(1 / 60, 'high')).toBe('high');

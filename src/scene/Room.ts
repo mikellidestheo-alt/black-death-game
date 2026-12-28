@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Mood } from '../core/Graphics';
-import { earth, oak, plaster, type Surface } from './textures';
+import { surface, type Surface } from '../core/surfaces';
 
 type RoomTime = 'day' | 'night';
 
@@ -50,9 +50,9 @@ export class Room {
   still = false;
 
   constructor(private readonly scene: Scene) {
-    const wall = standard(plaster(), 0.95, 1.4);
-    const wood = standard(oak(), 0.8, 1.6);
-    const floor = standard(earth(), 1, 2.2);
+    const wall = standard(surface('plaster'), 0.95, 1.4);
+    const wood = standard(surface('oak'), 0.8, 1.6);
+    const floor = standard(surface('earth'), 1, 2.2);
     const { width: W, depth: D, height: H } = ROOM;
 
     const add = (g: BoxGeometry | PlaneGeometry | CylinderGeometry, m: MeshStandardMaterial, x: number, y: number, z: number): Mesh => {
@@ -99,7 +99,7 @@ export class Room {
       beam(0.17, 1.05, 0.15, s * (W / 2 - 0.42), H - 0.5, z + 0.12, s * 0.75);
     }
     // Boarded loft floor above, with joists
-    const loft = add(panel(W, 8, 0.4), standard(oak(), 0.95, 1.2, '#6f5a4a'), 0, H, 1.8);
+    const loft = add(panel(W, 8, 0.4), standard(surface('oak'), 0.95, 1.2, '#6f5a4a'), 0, H, 1.8);
     loft.rotation.x = Math.PI / 2;
     for (let i = 0; i < 5; i++) {
       const g = new BoxGeometry(0.13, 0.15, D + 0.4);

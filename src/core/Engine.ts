@@ -1,7 +1,8 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { Graphics } from './Graphics';
-import { LEVELS, Watchdog, detectDevice, startLevel, type Level } from './quality';
+import { LEVELS, SHARPNESS, Watchdog, detectDevice, startLevel, type Level } from './quality';
 import type { Quality } from './settings';
+import { texturesReady } from './surfaces';
 
 /** Renderer, camera, quality level and frame loop. Knows nothing about the game. */
 export class Engine {
@@ -19,6 +20,8 @@ export class Engine {
   /** Triangles and draw calls in the previous frame. */
   last = { triangles: 0, calls: 0 };
   private then = 0;
+  private tick = 0;
+  private held = 0;
   private readonly shot = new URLSearchParams(location.search).has('shot');
 
   constructor(private readonly host: HTMLElement, quality: Quality) {
@@ -28,7 +31,7 @@ export class Engine {
     this.renderer.autoClear = false;
     this.renderer.info.autoReset = false;
     host.append(this.renderer.domElement);
-    this.gfx = new Graphics(this.renderer, this.scene, this.camera, { tier: LEVELS[this.level].tier, governor: false });
+    this.gfx = new Graphics(this.renderer, this.scene, this.camera, { tier: LEVELS[this.level].tier });
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
   }
@@ -45,12 +48,22 @@ export class Engine {
       this.last = { triangles: r.triangles, calls: r.calls };
       this.renderer.info.reset();
       for (let i = 0; i < this.pace; i++) for (const fn of this.onFrame) fn(dt);
+      // Shadows are redrawn every other frame. Nobody can see the difference, and it halves their cost.
+      this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = this.tick++ % 2 === 0;
+      if (this.held) return;
       this.gfx.render(dt);
       if (this.quality === 'auto' && !this.shot) {
-        const next = this.dog.frame(real, this.level);
-        if (next !== this.level) this.setLevel(next);
+        const step = this.dog.step, next = this.dog.frame(real, this.level);
+        if (next !== this.level) this.setLevel(next); else if (step !== this.dog.step) this.sharpen();
       }
     });
+  }
+
+  /** Gets a new scene ready while the screen is covered, then lets drawing go on. */
+  async ready(): Promise<void> {
+    this.held++;
+    try { await texturesReady(); this.scene.updateMatrixWorld(true); await this.gfx.compile(); } finally { this.held--; }
+    if (this.quality === 'auto' && !this.shot) { this.dog.fresh(); this.sharpen(); }
   }
 
   setQuality(q: Quality): void {
@@ -65,11 +78,13 @@ export class Engine {
     this.resize();
   }
 
+  private get ratio(): number { return Math.min(devicePixelRatio, LEVELS[this.level].pixelRatio); }
+  private sharpen(): void { this.gfx.setSize(Math.max(1, this.host.clientWidth), Math.max(1, this.host.clientHeight), this.ratio * SHARPNESS[this.dog.step]!); }
+
   private resize(): void {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
-    const pr = Math.min(devicePixelRatio, LEVELS[this.level].pixelRatio);
-    this.renderer.setPixelRatio(pr);
+    this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     // Tall screens see less to the sides, so widen the view.
@@ -77,6 +92,6 @@ export class Engine {
     // The words sit along the bottom, so the picture is moved up a little to clear them.
     this.camera.setViewOffset(w, h, 0, h * (w < h ? 0.11 : 0.07), w, h);
     this.camera.updateProjectionMatrix();
-    this.gfx.setSize(w, h, pr);
+    this.sharpen();
   }
 }

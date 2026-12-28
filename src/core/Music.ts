@@ -60,6 +60,8 @@ export class Music {
     src.connect(gain);
     src.start(0, LOOP[track][0]);
     this.current = { track, gain, src };
+    // An unpacked track fills about 50 MB, so only the one being played is kept. The download itself stays saved.
+    for (const k of this.buffers.keys()) if (k !== track) this.buffers.delete(k);
   }
 
   private stop(): void {

@@ -1,13 +1,11 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, ConeGeometry, CylinderGeometry, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, Quaternion, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, Quaternion, Vector3,
 } from 'three';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { boards, earth, ground, oak, plaster, stone, thatch, wool, type Surface } from './textures';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { picture, surface, type Surface } from '../core/surfaces';
 
 export type Skin = 'oak' | 'plaster' | 'stone' | 'thatch' | 'boards' | 'earth' | 'lead' | 'leaf' | 'glow' | 'wool' | 'dark' | 'wax' | 'bark';
 const made = new Map<string, MeshStandardMaterial>();
-const surfaces = new Map<string, Surface>();
-const surf = (n: string, f: () => Surface): Surface => { let s = surfaces.get(n); if (!s) surfaces.set(n, (s = f())); return s; };
 
 /** Building materials, made once and shared by every scene. */
 export function skin(n: Skin): MeshStandardMaterial {
@@ -15,15 +13,15 @@ export function skin(n: Skin): MeshStandardMaterial {
   if (m) return m;
   const mat = (s: Surface, bump: number, color = '#ffffff', roughness = 0.92): MeshStandardMaterial => new MeshStandardMaterial({ map: s.map, bumpMap: s.bump, bumpScale: bump, color, roughness });
   m = {
-    oak: () => mat(surf('oak', oak), 1.6, '#e2cbb4', 0.85), bark: () => mat(surf('oak', oak), 3, '#a89a90'), plaster: () => mat(surf('plaster', plaster), 1.4, '#fff4e2'), stone: () => mat(surf('stone', stone), 2.6),
-    thatch: () => mat(surf('thatch', thatch), 3.4), boards: () => mat(surf('boards', boards), 2), earth: () => mat(surf('earth', earth), 2.2), lead: () => mat(surf('boards', boards), 1.4, '#9fb0bd', 0.6),
-    leaf: () => mat(surf('ground', ground), 3, '#4c6136'), wool: () => mat(surf('wool', wool), 3), dark: () => new MeshStandardMaterial({ color: '#241a15', roughness: 1 }),
+    oak: () => mat(surface('oak'), 1.6, '#e2cbb4', 0.85), bark: () => mat(surface('oak'), 3, '#a89a90'), plaster: () => mat(surface('plaster'), 1.4, '#fff4e2'), stone: () => mat(surface('stone'), 2.6),
+    thatch: () => mat(surface('thatch'), 4.2, '#fff0d8'), boards: () => mat(surface('boards'), 2), earth: () => mat(surface('earth'), 2.2), lead: () => mat(surface('boards'), 1.4, '#9fb0bd', 0.6),
+    leaf: () => mat(surface('ground'), 3, '#4c6136'), wool: () => mat(surface('wool'), 3), dark: () => new MeshStandardMaterial({ color: '#241a15', roughness: 1 }),
     glow: () => new MeshStandardMaterial({ color: '#6a4a26', emissive: '#ffa545', emissiveIntensity: 0, roughness: 0.6 }), wax: () => new MeshStandardMaterial({ color: '#e9cf98', roughness: 0.5, emissive: '#7a3a10', emissiveIntensity: 0.6 }),
   }[n]();
   made.set(n, m);
   return m;
 }
-export const groundSkin = (): MeshStandardMaterial => { const s = surf('ground', ground); return new MeshStandardMaterial({ map: s.map, bumpMap: s.bump, bumpScale: 2.4, vertexColors: true, roughness: 1 }); };
+export const groundSkin = (): MeshStandardMaterial => { const s = surface('ground'); return new MeshStandardMaterial({ map: s.map, bumpMap: s.bump, bumpScale: 2.4, vertexColors: true, roughness: 1 }); };
 
 const M = new Matrix4(), P = new Vector3(), Q = new Quaternion(), S = new Vector3(1, 1, 1), E3 = new Euler();
 export const xf = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): Matrix4 => M.clone().compose(P.set(x, y, z), Q.setFromEuler(E3.set(rx, ry, rz)), S);
@@ -95,7 +93,7 @@ function roof(k: Kit, w: number, d: number, eave: number, ridge: number, r: () =
       const u = i / nx, v = j / ny, x = (u - 0.5) * (w + over * 2);
       const sag = Math.sin(u * Math.PI) * 0.16 * (1 - v * 0.2), lump = inner ? 0 : (r() - 0.5) * 0.07;
       const z = side * (1 - v) * (d / 2 + over) * (1 + 0.05 * Math.sin(v * Math.PI));
-      return [x, eave - 0.42 + (ridge - eave + 0.62) * v ** 0.93 - sag + lump - inner * 0.3, z];
+      return [x, eave - 0.31 + (ridge - eave + 0.62) * v ** 0.93 - sag + lump - inner * 0.3, z];
     };
     for (const inner of [0, 1]) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { pos.push(...at(i, j, inner)); uv.push((i / nx) * (w + 1) * 0.5, (j / ny) * d * 0.45); }
     const row = nx + 1, layer = row * (ny + 1);
@@ -116,7 +114,7 @@ function roof(k: Kit, w: number, d: number, eave: number, ridge: number, r: () =
   for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + (r() - 0.5) * 0.04);
   for (let i = 0; i < p.count; i++) { const u = p.getY(i) / (w + over * 2) + 0.5; p.setX(i, p.getX(i) + Math.sin(u * Math.PI) * 0.14); }
   rg.computeVertexNormals();
-  k.add('thatch', rg, xf(0, ridge + 0.13, 0, 0, 0, Math.PI / 2));
+  k.add('thatch', rg, xf(0, ridge + 0.24, 0, 0, 0, Math.PI / 2));
   if (hole) for (let i = 0; i < 5; i++) { const x = -0.1 + i * 0.55; k.beam(x, eave - 0.3, d / 2 + 0.3, x, ridge, 0, 0.09); }
 }
 
@@ -182,51 +180,107 @@ export function church(k: Kit, x: number, z: number, turn: number, size = 1): vo
   k.base.copy(keep);
 }
 
-/** A bare or leafy tree. */
-export function tree(k: Kit, x: number, z: number, h: number, seed: number, leafy = true): void {
-  const r = seeded(seed), keep = k.base.clone();
-  k.base.multiply(xf(x, 0, z, 0, r() * 6, 0));
-  const grow = (p: Vector3, d: Vector3, len: number, rad: number, depth: number): void => {
-    let a = p.clone();
-    for (let i = 0; i < 3; i++) {
-      const b = a.clone().addScaledVector(d, len / 3);
-      const g = new CylinderGeometry(rad * (1 - (i + 1) * 0.12), rad * (1 - i * 0.12) * 1.02, len / 3 + rad * 0.5, depth > 2 ? 9 : 5);
-      const m = new Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d), new Vector3(1, 1, 1));
-      k.add('bark', g, m);
-      a = b; d = d.clone().add(new Vector3(r() - 0.5, (r() - 0.35) * 0.5, r() - 0.5).multiplyScalar(0.55)).normalize();
-    }
-    if (depth <= 0) return;
-    const n = depth > 2 ? 4 : 3;
-    for (let i = 0; i < n; i++) { const t = r() * 6.3, up = 0.25 + r() * 0.7; grow(a.clone(), d.clone().multiplyScalar(0.55).add(new Vector3(Math.cos(t), up, Math.sin(t))).normalize(), len * (0.55 + r() * 0.2), rad * 0.52, depth - 1); }
-  };
-  grow(new Vector3(0, -0.1, 0), new Vector3((r() - 0.5) * 0.3, 1, (r() - 0.5) * 0.3).normalize(), h * 0.42, h * 0.055, leafy ? 1 : 3);
-  if (leafy) for (let i = 0; i < 9; i++) {
-    let g: BufferGeometry = mergeVertices(new IcosahedronGeometry(h * (0.17 + r() * 0.1), 2).deleteAttribute('normal').deleteAttribute('uv'));
-    const p = g.getAttribute('position');
-    for (let j = 0; j < p.count; j++) { const s = 0.78 + r() * 0.44; p.setXYZ(j, p.getX(j) * s, p.getY(j) * s * 0.85, p.getZ(j) * s); }
-    g.computeVertexNormals(); g = worldUV(g, 0.9);
-    const t = r() * 6.3, q = r() * h * 0.26;
-    k.add('leaf', g, xf(Math.cos(t) * q, h * (0.55 + r() * 0.32), Math.sin(t) * q));
-  }
-  k.base.copy(keep);
+/** A branch or trunk that bends through its points and thins from one end to the other. */
+function limb(points: Vector3[], from: number, to: number, sides: number): BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], side = new Vector3(), up = new Vector3(), dir = new Vector3(), n = points.length;
+  let long = 0;
+  points.forEach((p, i) => {
+    dir.copy(points[Math.min(n - 1, i + 1)]!).sub(points[Math.max(0, i - 1)]!).normalize();
+    side.set(dir.y, -dir.x, 0.001).normalize(); up.crossVectors(dir, side).normalize(); side.crossVectors(up, dir);
+    if (i) long += p.distanceTo(points[i - 1]!);
+    const r = from + (to - from) * (i / (n - 1));
+    for (let j = 0; j <= sides; j++) { const a = (j / sides) * Math.PI * 2, c = Math.cos(a) * r, q = Math.sin(a) * r; pos.push(p.x + side.x * c + up.x * q, p.y + side.y * c + up.y * q, p.z + side.z * c + up.z * q); uv.push(j / sides, long * 0.5); }
+    if (i) for (let j = 0; j < sides; j++) { const b = i * (sides + 1) + j, a = b - sides - 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  });
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
 }
 
-/** Clumps of grass or standing corn, drawn as one instanced mesh. */
-export function blades(count: number, spot: (i: number) => [number, number, number, number], tall: number, color: string, ears = false): InstancedMesh {
-  const parts: BufferGeometry[] = [];
-  const r = seeded(count + 7);
-  for (let i = 0; i < (ears ? 7 : 6); i++) {
-    const h = tall * (0.7 + r() * 0.45), lean = (r() - 0.5) * 0.35, t = r() * 6.3, d = r() * tall * (ears ? 0.16 : 0.22);
-    const g = new ConeGeometry(tall * (ears ? 0.012 : 0.03), h, 3, 1, true).translate(0, h / 2, 0);
-    parts.push(g.applyMatrix4(xf(Math.cos(t) * d, 0, Math.sin(t) * d, lean, r() * 6, lean)));
-    if (ears) parts.push(new ConeGeometry(tall * 0.045, tall * 0.24, 5, 1, true).translate(0, h + tall * 0.04, 0).applyMatrix4(xf(Math.cos(t) * d, 0, Math.sin(t) * d, lean, r() * 6, lean)));
-  }
-  const m = new InstancedMesh(mergeGeometries(parts), new MeshStandardMaterial({ color, roughness: 0.95 }), count);
-  const o = new Object3D();
-  for (let i = 0; i < count; i++) { const [x, y, z, s] = spot(i); o.position.set(x, y, z); o.rotation.y = i * 2.4; o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
+/** A winter tree: a twisting trunk and bare branches. */
+export function bareTree(k: Kit, x: number, z: number, h: number, seed: number): void {
+  const r = seeded(seed);
+  const grow = (p: Vector3, d: Vector3, len: number, rad: number, depth: number): void => {
+    const pts = [p.clone()], dir = d.clone(), steps = 6;
+    for (let i = 0; i < steps; i++) { pts.push(pts[i]!.clone().addScaledVector(dir, len / steps)); dir.add(new Vector3(r() - 0.5, (r() - 0.4) * 0.6, r() - 0.5).multiplyScalar(0.5)).normalize(); }
+    k.add('bark', limb(pts, rad, rad * (depth ? 0.58 : 0.12), depth > 1 ? 9 : 5));
+    if (depth) for (let i = 0; i < 4; i++) { const t = r() * 6.3, at = i < 2 ? pts[steps]! : pts[3 + (i % 3)]!; grow(at.clone(), dir.clone().multiplyScalar(0.5).add(new Vector3(Math.cos(t), 0.15 + r() * 0.65, Math.sin(t))).normalize(), len * (0.5 + r() * 0.28), rad * (i < 2 ? 0.56 : 0.4), depth - 1); }
+  };
+  k.add('bark', limb([new Vector3(x - 0.03, -0.3, z), new Vector3(x, 0.05, z), new Vector3(x + 0.02, 0.5, z)], h * 0.085, h * 0.047, 10));
+  grow(new Vector3(x + 0.02, 0.45, z), new Vector3(0.12, 1, 0), h * 0.4, h * 0.047, 3);
+}
+
+/** Moves everything that grows. Set by the place on show; 0 means still air. */
+export const WIND = { time: { value: 0 }, power: { value: 1 } };
+/** Lets grass, corn and leaves lean with the wind: more at the top, nothing at the root. */
+function windy(m: MeshStandardMaterial, reach: number, tall: number, key: string): MeshStandardMaterial {
+  m.onBeforeCompile = (s) => {
+    s.uniforms['uWind'] = WIND.time; s.uniforms['uGust'] = WIND.power;
+    s.vertexShader = `uniform float uWind; uniform float uGust;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        vec3 root = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]);
+        float bend = clamp(position.y / ${tall.toFixed(2)}, -1.0, 1.0); bend *= abs(bend);
+        float gust = sin(uWind * 1.3 + root.x * 0.45 + root.z * 0.3) * 0.6 + sin(uWind * 2.9 + root.x * 1.7 - root.z) * 0.25 + 0.35;
+        transformed.xz += vec2(gust, gust * 0.35) * bend * ${reach.toFixed(3)} * uGust;
+      #endif`);
+    // Thin leaves are lit alike on both sides, so a blade seen from behind is not a dark spike.
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THIN);
+  };
+  m.customProgramCacheKey = () => key;
+  return m;
+}
+const THIN = '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;';
+
+/** Clumps of grass, standing corn or loose straw, drawn as one instanced mesh. */
+export function blades(count: number, spot: (i: number) => [number, number, number, number], tall: number, color: string, kind: 'grass' | 'corn' | 'straw' = 'grass'): InstancedMesh {
+  const r = seeded(count + 7), pos: number[] = [], nor: number[] = [], col: number[] = [];
+  const v = (x: number, y: number, z: number, shade: number, nx: number, nz: number): void => { pos.push(x, y, z); const l = Math.hypot(nx, 1, nz); nor.push(nx / l, 1 / l, nz / l); col.push(shade, shade, shade * 0.96); };
+  /** One flat blade that curves over, in three pieces, dark at the root and bright at the tip. */
+  const blade = (x: number, z: number, h: number, w: number, turn: number, over: number, y0 = 0, tip = 1.25): void => {
+    const c = Math.cos(turn), q = Math.sin(turn), at = (t: number): [number, number, number] => [x + q * over * t * t, y0 + h * t * (1 - 0.18 * t), z + c * over * t * t];
+    const cut = [0, 0.4, 0.75, 1], wide = [1, 0.85, 0.5, 0];
+    for (let i = 0; i < 3; i++) {
+      const [ax, ay, az] = at(cut[i]!), [bx, by, bz] = at(cut[i + 1]!), wa = w * wide[i]!, wb = w * wide[i + 1]!, sa = 0.42 + (tip - 0.42) * cut[i]!, sb = 0.42 + (tip - 0.42) * cut[i + 1]!;
+      v(ax - c * wa, ay, az + q * wa, sa, q * 0.5, c * 0.5); v(ax + c * wa, ay, az - q * wa, sa, q * 0.5, c * 0.5); v(bx + c * wb, by, bz - q * wb, sb, q * 0.5, c * 0.5);
+      if (wb) { v(ax - c * wa, ay, az + q * wa, sa, q * 0.5, c * 0.5); v(bx + c * wb, by, bz - q * wb, sb, q * 0.5, c * 0.5); v(bx - c * wb, by, bz + q * wb, sb, q * 0.5, c * 0.5); }
+    }
+  };
+  if (kind === 'straw') for (let i = 0; i < 7; i++) { // lying where it fell
+    const a = r() * 6.3, l = tall * (0.8 + r() * 0.9), x = (r() - 0.5) * tall * 2.4, z = (r() - 0.5) * tall * 2.4, y = 0.004 + r() * 0.02, w = tall * 0.022, c = Math.cos(a), q = Math.sin(a), k = 0.7 + r() * 0.5, y1 = y + r() * tall * 0.16;
+    v(x - c * w, y, z + q * w, k, 0, 0); v(x + c * w, y, z - q * w, k, 0, 0); v(x + q * l, y1, z + c * l, k, 0, 0);
+  } else if (kind === 'corn') for (let i = 0; i < 6; i++) {
+    const h = tall * (0.78 + r() * 0.3), t = r() * 6.3, d = r() * tall * 0.17, a = r() * 6.3, over = tall * (0.05 + r() * 0.13), x = Math.cos(t) * d, z = Math.sin(t) * d, ex = x + Math.sin(a) * over * 0.92, ez = z + Math.cos(a) * over * 0.92, ey = h * 0.8;
+    blade(x, z, h, tall * 0.0065, a, over, 0, 1.0); blade(x, z, h * 0.62, tall * 0.014, a + 2 + r() * 2, tall * 0.2, tall * 0.05, 0.9);
+    // The ear: two rows of fat grains and a few long whiskers, nodding over.
+    for (const e of [0, 1.57]) for (let g = 0; g < 5; g++) { const f = g / 5, up = ey + f * tall * 0.17, w = tall * 0.021 * (1 - f * 0.45), c = Math.cos(a + e) * w, q = Math.sin(a + e) * w, px = ex + Math.sin(a) * f * tall * 0.05, pz = ez + Math.cos(a) * f * tall * 0.05;
+      for (const m of [-1, 1]) { v(px, up - tall * 0.012, pz, 0.85, 0, 0); v(px + c * m * 1.5, up + tall * 0.022, pz - q * m * 1.5, 1.35, 0, 0); v(px, up + tall * 0.05, pz, 1.1, 0, 0); } }
+    for (let g = 0; g < 4; g++) { const b = a + (g - 1.5) * 0.5; blade(ex + Math.sin(a) * tall * 0.03, ez + Math.cos(a) * tall * 0.03, tall * 0.17, tall * 0.0028, b, tall * 0.075, ey + tall * 0.1, 1.4); }
+  } else for (let i = 0; i < 9; i++) { const t = r() * 6.3, d = r() * tall * 0.42; blade(Math.cos(t) * d, Math.sin(t) * d, tall * (0.55 + r() * 0.65), tall * (0.022 + r() * 0.018), r() * 6.3, tall * (0.15 + r() * 0.5)); }
+  const g = new BufferGeometry();
+  for (const [n, l] of [['position', pos], ['normal', nor], ['color', col]] as const) g.setAttribute(n, new BufferAttribute(new Float32Array(l), 3));
+  const mat = new MeshStandardMaterial({ color, roughness: 0.9, vertexColors: true, side: DoubleSide });
+  const m = new InstancedMesh(g, kind === 'straw' ? mat : windy(mat, tall * (kind === 'corn' ? 0.12 : 0.3), tall, `wind-${kind}-${tall}`), count), o = new Object3D(), c = new Color();
+  for (let i = 0; i < count; i++) { const [x, y, z, s] = spot(i); o.position.set(x, y, z); o.rotation.y = i * 2.4; o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); const l = 0.8 + r() * 0.4; m.setColorAt(i, c.setRGB(l * (0.94 + r() * 0.16), l, l * 0.92)); }
   m.receiveShadow = true;
   m.frustumCulled = false;
   return m;
+}
+
+let leafy: MeshStandardMaterial | null = null;
+/** The crown of a tree: sprays of leaves facing every way, lit as one rounded mass. */
+export function crown(cards = 64): { geometry: BufferGeometry; material: MeshStandardMaterial } {
+  const r = seeded(cards), pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], n = new Vector3(), a = new Vector3(), b = new Vector3(), p = new Vector3();
+  for (let i = 0; i < cards; i++) {
+    const y = 1 - (2 * (i + 0.5)) / cards, q = i * 2.39996, f = Math.sqrt(1 - y * y), deep = 0.5 + 0.42 * r();
+    n.set(Math.cos(q) * f, y, Math.sin(q) * f); p.copy(n).multiplyScalar(deep); p.y *= 0.82;
+    a.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(n).normalize(); b.crossVectors(n, a).add(new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.7)).normalize();
+    const s = 0.36 + r() * 0.16, shade = 0.5 + 0.35 * deep + 0.28 * n.y;
+    for (const [u, w] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const) { pos.push(p.x + (a.x * u + b.x * w) * s, p.y + (a.y * u + b.y * w) * s, p.z + (a.z * u + b.z * w) * s); nor.push(n.x, n.y, n.z); uv.push((u + 1) / 2, (w + 1) / 2); col.push(shade, shade, shade); }
+  }
+  const g = new BufferGeometry();
+  for (const [k, l, m] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(l), m));
+  leafy ??= windy(new MeshStandardMaterial({ map: picture('leaves', true), color: '#8f9a55', roughness: 0.85, vertexColors: true, alphaTest: 0.4, side: DoubleSide }), 0.05, 1, 'wind-leaves');
+  return { geometry: g, material: leafy };
 }
 
 /** A square of ground with its own height and colour at every point. Return null from `at` to leave a hole. */
