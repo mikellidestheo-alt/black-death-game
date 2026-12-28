@@ -25,6 +25,9 @@ worksheets are sold, so every asset must allow commercial use. Main device: curr
 - Other models: `CAST.py` (people), `BEAST.py` (animals), `PROPS.py`, all in `tools/blender/`.
 - Chapters are scripts in `src/chapters/`, told through `src/ui/Director.ts`. All student-facing words are in `src/i18n/en.json`. Rules and right answers are in `src/rules/`.
 - Speech and questions place themselves (`src/rules/layout.ts`, `World.seen()`). Pass the speaker's `Actor`, or a point, to `dir.say` so the box can sit beside it. `play.mjs` reports any box that covers a face.
+- Opening film: `tools/film/`. `export.mjs` (needs `npm run dev`) saves the game's scenes, `film.py -- <shot> frames` renders a shot from `shots.py` in Blender, `title.mjs` draws the end title, `cut.py` joins it all into
+  `public/film/` and writes the caption times. Words are in `en.json`. Frames and voice files stay in `art/film/`, which is not in the repo. Ask Theo before recording anything in ElevenLabs. Check with `tools/shots/film.mjs`.
+- Sound effects: raw files in `art/sounds/` (not in the repo), `tools/sounds/cut.py` trims them into `public/sounds/`, `tools/sounds/check.py` looks for clicks. Loudness and the made-in-code versions are in `src/core/Sounds.ts`.
 - Overlay styles are split up in `src/styles/`: change colours and fonts in `tokens.css`.
 - Play tests, on a built game served on port 4173: `node tools/shots/play.mjs http://localhost:4173 <out> 1180x820 all quiet pace=5` plays it all and reports problems
   (also `wrong`, `keys`, `shots`, `fx=off`, `set=largeText:true`, or a chapter number). `tools/shots/extras.mjs` checks menus, settings and offline play.

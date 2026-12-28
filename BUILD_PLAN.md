@@ -303,7 +303,7 @@ Before writing the final cards, check each against a museum, university or archi
 
 - Music: `village-day` for daytime scenes, `flea-night` for the title, chapter 1 and every night, `the-pit` for chapter 5 and the church wall. Crossfade over 1.5 seconds.
 - Effects from CC0 sources or made in code: cough, sneeze, squelch, bell, rat, chicken, fire, wind, spade, scratch, flea hop.
-- No recorded voices.
+- No recorded voices. (Changed by Theo, 28 December 2026: the opening film has a narrator.)
 
 ## 10. Phases
 

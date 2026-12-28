@@ -4,6 +4,7 @@ Every external asset and every borrowed mechanic used in this project is listed 
 
 **Licence policy:** the game is free and its worksheets are sold, so everything here must allow commercial use. CC0 preferred; CC BY needs the attribution below;
 non-commercial (NC) items only if the project is free use only, and marked **NC** here.
+One exception: the narrator of the opening film (see "The opening film").
 
 **Summary of every external source**
 
@@ -37,7 +38,7 @@ non-commercial (NC) items only if the project is free use only, and marked **NC*
 - **All people, animals and props:** modelled in Blender by the scripts in `tools/blender/`, from Theo's pictures. The rat runs on four legs, as Theo asked.
 - **Buildings, land, rooms and their textures:** drawn in code (`src/scene/`). The textures are painted once by `tools/textures/paint.mjs` and saved in `src/scene/surfaces/`.
 - **Vellum and oak textures of the overlay, icons and pointing hand:** drawn in code (`src/styles/`, `src/ui/icons.ts`).
-- **Sound effects:** made in code (`src/core/Sounds.ts`).
+- **Sound effects:** the 18 files in `public/sounds/` (coughs, sneeze, animals, bell, spade, knock, coins, sickle, owl and six background sounds) were made with ElevenLabs Sound Effects v3 on 28 December 2026 at Theo's request, from descriptions we wrote. The rest are made in code (`src/core/Sounds.ts`). The limits on the narrator below apply to these files too.
 - **App icon and share picture:** cropped from Theo's picture 46.
 - **Graphics.ts:** began as Theo's `3d-visual-polish` skill; the effects were rewritten for this project on 28 December 2026.
 - **Pictures 01 to 49 and the three music tracks:** supplied by Theo. In Chapter 3 the game plays "Bare Vielle Elegy" slower, lower and muffled, over a held note made in code.
@@ -77,5 +78,13 @@ Checked 28 December 2026. Village and villagers are invented; dates, sources and
 | Find: deserted villages and Wharram Percy | https://www.english-heritage.org.uk/visit/places/wharram-percy-deserted-medieval-village/history/significance/ , https://www.english-heritage.org.uk/visit/places/wharram-percy-deserted-medieval-village/history |
 | Ashwell church writing | https://stmarysashwell.org.uk/decoding-the-large-letters/ |
 
+## The opening film
+- Pictures: made for this project in Blender with the game's own models and textures (`tools/film/`).
+- Narrator: ElevenLabs, model v4, library voice "Jack Smith - Pirate Storyteller", chosen by Theo, 28 December 2026. Credited in the film and on the credits screen.
+- **The narrator and the ElevenLabs sound effects are for the free game only** unless the ElevenLabs account is on a paid subscription. Its help pages say audio made without one must be credited to elevenlabs.io and cannot be used commercially: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform . Do not put the film in anything that is sold before checking this.
+- Music: Theo's `village-day` and `the-pit`, the second slowed, lowered and muffled.
+- Facts: arrival in Dorset in summer 1348, https://news.dorsetcouncil.gov.uk/dorset-history-centre-blog/?p=1340 ; the death toll is an estimate, so the film says "may have killed around half"; calls for better pay, see the labour laws above.
+
 ## Needs checking
-- **The 49 pictures and 3 music tracks:** Theo to note here which tools made them and confirm that their terms allow commercial use.
+- **Licences:** on 28 December 2026 Theo confirmed, when asking for the paid worksheet pack, that "all licenses are fine for this". This covers the 49 pictures, the 3 music tracks and the ElevenLabs voice and sounds.
+- **Still useful to note here:** which tools made the 49 pictures and the 3 tracks. The ElevenLabs account shows as "payg".
