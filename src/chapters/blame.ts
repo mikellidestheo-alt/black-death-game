@@ -4,7 +4,8 @@ import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
 import type { World } from '../game/World';
 import { ACTIONS, ACTION_PICKS, BEST_USE, EFFECT, VOICES, type Action, type Use, type Voice } from '../rules/village';
-import type { Name, PoseName } from '../scene/Actor';
+import { UNIT, type Name, type PoseName } from '../scene/Actor';
+import { gripTool } from '../scene/grip';
 import { ChurchInside } from '../scene/indoors';
 import { Village } from '../scene/outdoors';
 import { Flame, Specks } from '../scene/Place';
@@ -40,7 +41,7 @@ function stage(w: World, a: Action): void {
       p('baker', -0.2, -1.3, 0.1, 'folded'); f.root.position.set(0.5, 0, 1.0); f.root.rotation.y = -0.1; w.sounds.loop('fire'); w.shot([0.1, 1.6, 4.9], [0, 0.8, -0.3], 0); break;
     }
     case 'clean': {
-      const b = p('baker', -0.9, -0.5, 0.7, 'dig'); b.busy = 'digging'; b.attach('handR', w.keep('sweep', () => { const o = prop('broom', 0, 0, 0, 0, 1 / 0.275); o.rotation.x = -0.35; return o; }), [-1.05, 0.7, 1.2]);
+      const b = p('baker', -0.9, -0.5, 0.7, 'dig'); b.busy = 'digging'; const broom = prop('broom', 0, 0, 0, 0, 0.9), grip = gripTool(b, broom, 4.7 * UNIT * 0.9); w.add(broom); all(() => grip(true));
       const r = w.beast('rat').place(1.4, -0.9, 1.5); all((d) => { r.root.position.x += d * 0.35; if (r.root.position.x > 6) r.root.visible = false; }); w.sounds.play('rat');
       f.root.position.set(0.55, 0, 1.1); w.shot([0.35, 1.5, 4.8], [0.1, 0.8, -0.2], 0); break;
     }

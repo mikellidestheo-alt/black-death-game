@@ -31,7 +31,7 @@ export const POSES = {
   itch: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-62, 34, -10], lowerL: [-118, -34, 0], upperR: [-26, 0, 12], lowerR: [-46, 14, 0], spine: [8, 0, 0], head: [6, -12, -8] },
   lie: { upperL: [-6, 0, -12], upperR: [-6, 0, 12], lowerL: [-18, -14, 0], lowerR: [-18, 14, 0], head: [14, 0, 0], spine: [5, 0, 0] },
   liftArm: { upperR: [-16, 0, -122], lowerR: [-62, 0, -20], upperL: [-6, 0, -12], lowerL: [-18, -14, 0], head: [12, -30, 0], spine: [5, 0, 0] },
-  dig: { spine: [26, 0, 0], chest: [10, 8, 0], upperL: [-48, -10, -10], upperR: [-34, 14, 12], lowerL: [-44, -14, 0], lowerR: [-66, 20, 0], thighR: [-26, 0, 0], shinR: [28, 0, 0], thighL: [4, 0, 0], shinL: [10, 0, 0] },
+  dig: { spine: [22, 0, 0], chest: [8, 10, 0], upperL: [-46, -4, -4], upperR: [-20, 0, 16], lowerL: [-8, -20, 0], lowerR: [-88, 12, 0], thighR: [-26, 0, 0], shinR: [28, 0, 0], thighL: [4, 0, 0], shinL: [10, 0, 0] },
   hatOff: { ...A, head: [24, 0, 0], spine: [8, 0, 0], upperL: [-24, -14, -8], upperR: [-24, 14, 8], lowerL: [-62, -34, 0], lowerR: [-62, 34, 0] },
   cheer: { ...A, upperL: [-150, 0, 14], upperR: [-150, 0, -14], lowerL: [-20, 0, 0], lowerR: [-20, 0, 0] },
 } satisfies Record<string, Pose>;
@@ -119,7 +119,7 @@ export class Actor extends Rigged {
     } else if (this.busy === 'shivering') {
       this.nudge('chest', 0, Math.sin(t * 34) * 1.3 * calm); this.nudge('head', 0, Math.sin(t * 31) * 1.6 * calm);
     } else if (this.busy === 'digging') {
-      const s = Math.sin(t * 4.4); this.nudge('spine', s * 16, s * 10); this.nudge('upperL', s * 18); this.nudge('upperR', s * 22);
+      const s = Math.sin(t * 4.4); this.nudge('spine', s * 9, s * 6); this.nudge('upperL', s * 10); this.nudge('lowerL', s * 7 - 7); this.nudge('upperR', -s * 5);
     } else if (this.busy === 'reaping') {
       const s = Math.sin(t * 5); this.nudge('chest', 8, s * 26); this.nudge('upperR', -20, s * 24); this.nudge('spine', 22);
     } else if (this.busy === 'scratching') {

@@ -3,11 +3,15 @@ import { NEEDS } from '../game/needs';
 import { fill, type Game } from '../game/Game';
 import { lostBy } from '../rules/candles';
 import { FULL_DEPTH, GRAVES, daylight, dig, disturbed } from '../rules/pit';
+import { UNIT } from '../scene/Actor';
+import { gripTool } from '../scene/grip';
 import { PitField } from '../scene/outdoors';
 import { prop } from '../scene/props';
 import { el } from '../ui/dom';
 
 const t = text.pit;
+/** A little shorter than the model, to suit an apprentice. */
+const SPADE = 0.82;
 let field: PitField | null = null;
 
 /** The one chapter with no jokes and no rush of music. The flea stays silent until the end. */
@@ -21,8 +25,9 @@ export async function play(g: Game): Promise<void> {
   const wat = w.person('apprentice').standUp().place(-1.7, 1.35, 0.4), master = w.person('oldman').standUp().place(-0.4, 1.75, -0.5);
   master.strike('folded', true).look(wat.bone('head')); wat.look(master.bone('head'));
   p.cart.position.set(9, 0, -2.6); p.spade.visible = false;
-  const spade = w.keep('spade', () => { const o = prop('spade', 0, 0, 0, 0, 1 / 0.275); o.rotation.set(-0.5, 0, 0.12); return o; });
-  wat.attach('handR', spade, [-1.05, 0.95, 1.35]);
+  const spade = prop('spade', 0, 0, 0, 0, SPADE), grip = gripTool(wat, spade, 4.95 * UNIT * SPADE), carry = (): void => grip(wat.pose === 'dig');
+  w.add(spade);
+  wat.strike('hold', true); w.onUpdate = carry;
   w.shot([-0.6, 1.7, 5.6], [-0.75, 0.95, 0.4], 0);
   await dir.say(null, t.open);
   await dir.say('gravedigger', t.master, master);
@@ -32,7 +37,7 @@ export async function play(g: Game): Promise<void> {
   const shade = (): void => p.setLight(Math.max(0, daylight(dug)));
   for (let i = 0; i < GRAVES; i++) {
     const x = [-2.6, 0, 2.6][i]!, grave = p.graves[i]!;
-    wat.standUp().place(x, 0.35, 0.15).strike('dig', true); wat.look(null);
+    wat.standUp().place(x, 0.35, 0.75).strike('dig', true); spade.visible = true; wat.look(null);
     void master.walk(x + 1.75, -0.15, 1.3).then(() => master.turnTo(x, 0));
     w.shot([x + 0.55, 2.35, 4.0], [x + 0.3, 0.45, 0.1], 1.6);
     let depth = 0, holding = false, stop = false;
@@ -55,7 +60,7 @@ export async function play(g: Game): Promise<void> {
       const on = holding && !stop && depth < FULL_DEPTH && daylight(dug) > 0;
       wat.busy = on ? 'digging' : 'none';
       if (on) { depth = dig(depth, dt); dug += dt; p.setDepth(i, depth); shade(); draw(); beat -= dt; if (beat < 0) { beat = 1.4; w.sounds.play('spade'); } if (depth > 0.6) enough.disabled = false; }
-      wat.root.position.y = grave.floor.position.y + 0.05;
+      wat.root.position.y = grave.floor.position.y + 0.05; carry();
     };
     try { await dir.when(() => stop || depth >= FULL_DEPTH || daylight(dug) <= 0); } finally { w.onUpdate = null; wat.busy = 'none'; }
     dir.footer(); dir.panel();
@@ -78,7 +83,6 @@ export async function play(g: Game): Promise<void> {
     await dir.say('gravedigger', fill(t.names, { names: who ? text.villagers[who] : '' }), master);
     grave.body.visible = false; grave.heap.visible = false; grave.cover.visible = true; w.sounds.play('spade');
     grave.floor.position.y = -0.04;
-    spade.visible = true;
     if (daylight(dug) <= 0 && !dark) { dark = true; await dir.say(null, t.dark); }
     if (i === 0) await dir.card(t.gloves);
     if (dark && i < GRAVES - 1) { for (let j = i + 1; j < GRAVES; j++) { depths.push(0.5); p.graves[j]!.cover.visible = true; p.graves[j]!.floor.position.y = -0.04; } break; }
