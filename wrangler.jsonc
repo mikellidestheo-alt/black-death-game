@@ -1,6 +1,10 @@
 {
-  // The name must match the Cloudflare Worker. Theo connects it; it builds from main.
+  // The public site: static files only, as its own Worker, built by Cloudflare from `main` like the other games
+  // (build command `npm run build`). The name must match the Worker.
   "name": "black-death",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "blackdeath.historygamesroom.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
 }
