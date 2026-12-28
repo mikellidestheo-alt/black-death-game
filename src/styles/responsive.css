@@ -25,7 +25,9 @@
   .row input { width: 30px; height: 30px; }
   .row input:checked::after { left: 6px; top: -9px; width: 10px; height: 23px; }
   .goal { padding: .35rem 1.1rem .45rem .9rem; font-size: 1.05em; max-width: calc(100vw - 130px); }
-  .home { right: calc(62px + env(safe-area-inset-right)); }
+  .home, .corner.fill { right: calc(62px + env(safe-area-inset-right)); }
+  .can-fill .home { right: calc(112px + env(safe-area-inset-right)); }
+  .can-fill .goal { max-width: calc(100vw - 180px); }
   .foot { bottom: calc(15px + env(safe-area-inset-bottom)); width: min(38rem, calc(100vw - 34px)); gap: 9px; }
   .say { min-height: 64px; padding: .7rem .7rem .65rem 1.05rem; column-gap: .6rem; }
   .say::before { inset: -7px -9px -8px -8px; }
@@ -83,6 +85,10 @@
 }
 /* Upright phone: the ledger runs across the top in two columns, and the camera looks a little higher to make room */
 @media (max-width: 600px) {
+  /* No room for a third corner button: full screen is in the settings here. */
+  .corner.fill { display: none; }
+  .can-fill .home { right: calc(62px + env(safe-area-inset-right)); }
+  .can-fill .goal { max-width: calc(100vw - 130px); }
   /* The words sit under the film, not over it. */
   .film .reel { padding-bottom: 7.5rem; }
   .film .caption { bottom: auto; top: calc(56.25vw + .6rem); width: 94%; max-width: 94%; background: none; }

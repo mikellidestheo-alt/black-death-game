@@ -1,6 +1,7 @@
 import { text } from '../core/i18n';
 import { saveSettings, type Quality, type Settings } from '../core/settings';
 import { el } from './dom';
+import { fullscreenButton, fullscreenSwitch } from './fullscreen';
 
 const GEAR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
 
@@ -33,10 +34,11 @@ export function settingsPanel(host: HTMLElement, s: Settings, changed: (s: Setti
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.append(
     el('h2', {}, t.open),
-    toggle('music', t.music), toggle('sounds', t.sounds), toggle('largeText', t.textSize),
+    ...fullscreenSwitch(), toggle('music', t.music), toggle('sounds', t.sounds), toggle('largeText', t.textSize),
     toggle('reducedMotion', t.reducedMotion), toggle('lessGross', t.lessGross, t.lessGrossHelp),
     el('label', { class: 'row' }, el('span', {}, t.graphics), select), close,
   );
   button.addEventListener('click', () => dialog.showModal());
   host.append(button, dialog);
+  fullscreenButton(host);
 }

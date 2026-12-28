@@ -41,4 +41,5 @@ One line per decision: date, what was decided, why.
 - 2026-12-28: The 3D title loads behind the film. If it cannot load, the game carries on.
 - 2026-12-28: Theo asked for real coughs and other sounds and allowed ElevenLabs for these simple sounds. Sounds heard close up are recordings; button taps, hops and right or wrong chimes stay made in code. The pit chapter gets only wind, the spade and the bell. The coughs change nothing a player must notice: every sign is also shown in words and pictures.
 - 2026-12-28: On a computer whose graphics crash when a video starts, the game says to wait two minutes and refresh, and then leaves the film out. Found on Theo's laptop, where any video crashes Chrome's graphics; Theo decided not to look further because students use iPads and phones.
+- 2026-12-28: A full-screen button sits beside the settings button, and in the settings (Theo, for all future games). Upright phones have it only in the settings. iPhones do not let web pages fill the screen, so there it is left out.
 - 2026-12-28: The film, extras, play and sound tests switch off the laptop's hardware video decoding for the same reason.

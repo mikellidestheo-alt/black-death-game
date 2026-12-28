@@ -13,6 +13,8 @@
   "back": "Back",
   "next": "Next",
   "home": "Leave the chapter",
+  "fullOn": "Full screen",
+  "fullOff": "Leave full screen",
   "again": "Play again",
   "locked": "Finish the chapter before this one first.",
   "done": "Finished",
@@ -786,6 +788,7 @@
  "settings": {
   "open": "Settings",
   "close": "Close",
+  "full": "Full screen",
   "music": "Music",
   "sounds": "Sounds",
   "textSize": "Larger text",
