@@ -62,7 +62,7 @@ export async function play(g: Game): Promise<void> {
   await dir.fade(() => dir.after(w.load(NEEDS[4]!)), `${text.chapters[3]!.when}. ${text.chapters[3]!.role}`);
   church ??= new ChurchInside();
   w.go(church, 'day'); w.play('village-day'); w.sounds.loop('fire');
-  const actors = Object.fromEntries(VOICES.map((v) => [v, w.person(VOICE[v].model).standUp().place(...VOICE[v].at).strike(VOICE[v].pose, true)])) as Record<Voice, ReturnType<World['person']>>;
+  const actors = Object.fromEntries(VOICES.map((v) => [v, w.person(VOICE[v].model).standUp().place(...VOICE[v].at).strike('folded', true)])) as Record<Voice, ReturnType<World['person']>>;
   w.person('oldwoman').standUp().place(-3.0, -2.6, 0.5).strike('cower', true).setFace('fear'); w.person('reaper').standUp().place(3.1, -2.7, -0.5).strike('folded', true).setFace('sad');
   const head = (v: Voice): Vector3 => actors[v].bone('head').getWorldPosition(new Vector3()).add(new Vector3(0, 0.62, 0));
   const all = (secs: number): void => w.shot([0, 1.75, 4.5], [0, 1.15, -1.4], secs);
@@ -75,7 +75,7 @@ export async function play(g: Game): Promise<void> {
     left.delete(v);
     const c = VOICE[v], a = actors[v], s = text.voices[v];
     w.shot([c.at[0] * 0.72 + 0.35, 1.5, c.at[1] + 2.5], [c.at[0], 1.12, c.at[1]], 1.1);
-    await dir.say(c.who, s.says, a);
+    a.strike(c.pose); await dir.say(c.who, s.says, a); a.strike('folded');
     // The source card: who, when and why
     const go = el('button', { type: 'button', class: 'next' }, text.ui.continue);
     w.sounds.play('page');

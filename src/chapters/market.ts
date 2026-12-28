@@ -1,3 +1,4 @@
+import { carry } from '../scene/grip';
 import { CatmullRomCurve3, ConeGeometry, Mesh, MeshBasicMaterial, RingGeometry, TubeGeometry, Vector3, type Object3D } from 'three';
 import { text } from '../core/i18n';
 import { NEEDS } from '../game/needs';
@@ -51,9 +52,9 @@ export async function play(g: Game): Promise<void> {
     wat.turnTo(target.x, target.z);
     let held: Object3D | null = null;
     if (them) { them.turnTo(x, z); them.look(wat.bone('head')); wat.look(them.bone('head')); }
-    if (pick === 'baker') { held = prop('bread', 0, 0, 0, 0, 0.5 / 0.275); them!.attach('handR', held, [-1.35, 2.2, 0.55]); them!.strike('offer'); wat.strike('offer'); }
+    if (pick === 'baker') { held = prop('bread', 0, 0, 0, 0, 0.5 / 0.275); carry(them!, held, [0, 0.05, -0.22]); them!.strike('offer'); wat.strike('offer'); }
     else if (pick === 'shepherd') { them!.strike('shake'); wat.strike('shake'); }
-    else if (pick === 'alewife') { held = prop('mug', 0, 0, 0, 0, 0.8 / 0.275); wat.attach('handR', held, [-1.35, 2.2, 0.55]); wat.strike('drink'); }
+    else if (pick === 'alewife') { held = prop('mug', 0, 0, 0, 0, 0.8 / 0.275); held.rotation.y = Math.PI; carry(wat, held, [0.21, 0.15, 0]); wat.strike('drink'); }
     else { wat.strike('stoop'); wat.look(dog.root); dog.mood = 'happy'; w.sounds.play('dog'); }
     await dir.say(pick === 'dog' ? null : pick, t.lines[pick], them ?? undefined);
     if (pick === 'dog') { dog.mood = 'scratch'; w.sounds.play('scratch'); wat.busy = 'scratching'; await dir.wait(1.1); wat.busy = 'none'; dog.mood = 'idle'; }

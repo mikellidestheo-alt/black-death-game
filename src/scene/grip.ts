@@ -124,3 +124,18 @@ export function gripTool(who: Actor, tool: Object3D, hold: number): (working: bo
     tool.position.copy(top).addScaledVector(shaft, -(working ? hold : (top.y - who.root.position.y) / shaft.y));
   };
 }
+
+/**
+ * Puts a small thing in someone's closed right hand, where it stays until it is taken away or hidden.
+ * at: the place on the object that sits in the palm, in the object's own units.
+ */
+export function carry(who: Actor, o: Object3D, at: readonly [number, number, number]): void {
+  who.held?.();
+  const hand = new Hand(who, 'R');
+  who.attach('handR', o, [0, 0, 0]);
+  const holder = o.parent!, bone = holder.parent!;
+  who.root.updateMatrixWorld(true);
+  holder.position.copy(bone.worldToLocal(hand.middle(new Vector3())));
+  o.position.set(...at).multiply(o.scale).applyQuaternion(o.quaternion).negate();
+  who.held = () => { const on = o.visible && o.parent === holder; hand.close(on); if (!on) who.held = null; };
+}

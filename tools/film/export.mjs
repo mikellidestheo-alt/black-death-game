@@ -10,6 +10,6 @@ for (const w of ['village', 'pit', 'corn']) {
   writeFileSync(`art/film/${w}.glb`, Buffer.from(r.glb, 'base64')); writeFileSync(`art/film/${w}.json`, JSON.stringify(r.props));
   console.log(w, (r.glb.length * 0.75 / 1e6).toFixed(1), 'MB,', r.props.length, 'props');
 }
-writeFileSync('art/film/poses.json', JSON.stringify(await p.evaluate(async () => (await import('/src/scene/Actor.ts')).POSES)));
+writeFileSync('art/film/poses.json', JSON.stringify(await p.evaluate(async () => { const a = await import('/src/scene/Actor.ts'); return { ...a.POSES, together: a.TOGETHER }; })));
 writeFileSync('art/film/places.json', JSON.stringify(await p.evaluate(async () => { const r = await import('/src/rules/route.ts'); const q = ([a, c]) => r.place(a, c, 1000); return { stops: r.STOPS.map((s) => ({ id: s.id, at: q([s.lon, s.lat]) })), lanes: r.LANES.map((l) => l.map(q)), height: r.mapHeight(1000) }; })));
 await b.close();

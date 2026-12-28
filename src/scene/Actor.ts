@@ -1,5 +1,6 @@
 import { MathUtils, Vector3, type Object3D, type WebGLRenderer } from 'three';
 import { Rigged, type Pose } from './Rigged';
+import hands from './hands.json';
 
 export const PEOPLE = ['physician', 'impostor', 'hob', 'agnes', 'walter', 'wisewoman', 'apprentice', 'priest', 'lord', 'sailor', 'shepherd', 'baker', 'oldman', 'smith', 'alewife', 'spinner', 'oldwoman', 'fieldwoman', 'reaper'] as const;
 export type Name = (typeof PEOPLE)[number];
@@ -12,7 +13,7 @@ const A = { upperL: [0, 0, -14], upperR: [0, 0, 14], lowerL: [-14, 0, 0], lowerR
 
 export const POSES = {
   stand: { ...A },
-  talk: { ...A, upperR: [-24, 0, 12], lowerR: [-62, 14, 0], spine: [3, 0, 0] },
+  talk: { ...A, upperR: [-4, 0, 14], lowerR: [-26, 8, 0], spine: [3, 0, 0] },
   hold: { ...A, upperR: [-34, 0, 12], lowerR: [-66, 20, 0] },
   reach: { ...A, upperR: [-66, 10, 8], lowerR: [-18, 0, 0], spine: [12, 0, 0], head: [6, 0, 0] },
   offer: { ...A, upperR: [-46, 0, 12], lowerR: [-34, 0, 0], handR: [0, 0, 0], spine: [4, 0, 0] },
@@ -20,21 +21,25 @@ export const POSES = {
   drink: { ...A, upperR: [-58, 22, 10], lowerR: [-104, 18, 0], head: [-14, 0, 0] },
   sniff: { ...A, upperR: [-44, 26, 14], lowerR: [-116, 22, 0], head: [6, 0, 0] },
   stoop: { ...A, spine: [30, 0, 0], chest: [14, 0, 0], head: [-8, 0, 0], upperR: [-58, 4, 10], lowerR: [-22, 0, 0], upperL: [-26, 0, -12], thighL: [-14, 0, 0], thighR: [-14, 0, 0], shinL: [20, 0, 0], shinR: [20, 0, 0] },
-  pray: { ...A, upperL: [-30, -16, -10], upperR: [-30, 16, 10], lowerL: [-96, -26, 0], lowerR: [-96, 26, 0], head: [16, 0, 0], spine: [6, 0, 0] },
-  folded: { ...A, upperL: [-24, -10, -10], upperR: [-24, 10, 10], lowerL: [-84, -52, 0], lowerR: [-84, 52, 0] },
+  pray: { ...A, head: [16, 0, 0], spine: [6, 0, 0] },
+  folded: { ...A },
   point: { ...A, upperR: [-84, -8, -4], lowerR: [-6, 0, 0], chest: [0, 6, 0] },
-  cower: { ...A, spine: [14, 0, 0], chest: [10, 0, 0], head: [4, 0, 0], upperL: [-38, -10, -8], upperR: [-38, 10, 8], lowerL: [-112, -20, 0], lowerR: [-112, 20, 0] },
+  cower: { ...A, spine: [14, 0, 0], chest: [10, 0, 0], head: [4, 0, 0] },
   cough: { ...A, spine: [18, 0, 0], chest: [12, 0, 0], head: [10, 0, 0], upperR: [-44, 24, 14], lowerR: [-116, 24, 0] },
-  lean: { ...A, spine: [16, 0, 0], head: [-8, 0, 0], upperL: [-46, -8, -8], upperR: [-46, 8, 8], lowerL: [-52, -26, 0], lowerR: [-52, 26, 0] },
+  lean: { ...A, spine: [16, 0, 0], head: [-8, 0, 0] },
   sit: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-26, 0, -12], upperR: [-26, 0, 12], lowerL: [-46, -14, 0], lowerR: [-46, 14, 0], spine: [8, 0, 0] },
   rope: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-30, 0, -12], upperR: [-30, 0, 12], lowerL: [-60, -30, 0], lowerR: [-60, 30, 0], spine: [12, 0, 0], head: [10, 0, 0] },
   itch: { ...A, thighL: [-84, 6, 0], thighR: [-84, -6, 0], shinL: [82, 0, 0], shinR: [82, 0, 0], upperL: [-62, 34, -10], lowerL: [-118, -34, 0], upperR: [-26, 0, 12], lowerR: [-46, 14, 0], spine: [8, 0, 0], head: [6, -12, -8] },
   lie: { upperL: [-6, 0, -12], upperR: [-6, 0, 12], lowerL: [-18, -14, 0], lowerR: [-18, 14, 0], head: [14, 0, 0], spine: [5, 0, 0] },
   liftArm: { upperR: [-16, 0, -122], lowerR: [-62, 0, -20], upperL: [-6, 0, -12], lowerL: [-18, -14, 0], head: [12, -30, 0], spine: [5, 0, 0] },
   dig: { spine: [22, 0, 0], chest: [8, 10, 0], upperL: [-46, -4, -4], upperR: [-20, 0, 16], lowerL: [-8, -20, 0], lowerR: [-88, 12, 0], thighR: [-26, 0, 0], shinR: [28, 0, 0], thighL: [4, 0, 0], shinL: [10, 0, 0] },
-  hatOff: { ...A, head: [24, 0, 0], spine: [8, 0, 0], upperL: [-24, -14, -8], upperR: [-24, 14, 8], lowerL: [-62, -34, 0], lowerR: [-62, 34, 0] },
+  hatOff: { ...A, head: [24, 0, 0], spine: [8, 0, 0] },
   cheer: { ...A, upperL: [-150, 0, 14], upperR: [-150, 0, -14], lowerL: [-20, 0, 0], lowerR: [-20, 0, 0] },
 } satisfies Record<string, Pose>;
+
+/** Poses that rest the hands together at the waist. Each person's own arm angles, fitted to their clothes, are in hands.json (tools/film/hands.py). */
+export const TOGETHER: readonly PoseName[] = ['folded', 'pray', 'cower', 'lean', 'hatOff'];
+const HANDS = hands as unknown as Record<Name, Pose>;
 
 const at = new Vector3();
 const here = new Vector3();
@@ -47,6 +52,10 @@ export class Actor extends Rigged {
   /** Which hands scratch. */
   scratch: 'L' | 'R' | 'both' = 'R';
   still = false;
+  /** Keeps a hand closed on whatever it carries. Set by `carry` in grip.ts. */
+  held: (() => void) | null = null;
+  /** The hands rest on each other, so the arms must keep still. */
+  private together = false;
   asleep = false;
   private target: { to: Vector3; speed: number; done: () => void } | null = null;
   private stride = 0;
@@ -56,10 +65,10 @@ export class Actor extends Rigged {
   private blinkIn = 1 + Math.random() * 3;
   private face: Face = 'plain';
 
-  static async load(name: Name, renderer: WebGLRenderer): Promise<Actor> { return new Actor(await Rigged.fetch(name, renderer)); }
-  private constructor(g: Awaited<ReturnType<typeof Rigged.fetch>>) { super(g, UNIT, [1.0, 0.85]); this.setPose(POSES.stand, true); }
+  static async load(name: Name, renderer: WebGLRenderer): Promise<Actor> { return new Actor(name, await Rigged.fetch(name, renderer)); }
+  private constructor(readonly who: Name, g: Awaited<ReturnType<typeof Rigged.fetch>>) { super(g, UNIT, [1.0, 0.85]); this.setPose(POSES.stand, true); }
 
-  strike(p: PoseName, now = false): this { this.pose = p; this.setPose(POSES[p], now); return this; }
+  strike(p: PoseName, now = false): this { this.pose = p; this.together = TOGETHER.includes(p); this.setPose(this.together ? { ...POSES[p], ...HANDS[this.who] } : POSES[p], now); return this; }
   setFace(f: Face): this { this.face = f; for (const n of ['smug', 'fear', 'disgust', 'sad', 'cough']) this.morph(n, n === f ? 1 : 0); return this; }
   look(o: Object3D | Vector3 | null): this { this.gaze = o; return this; }
 
@@ -100,19 +109,19 @@ export class Actor extends Rigged {
       const s = Math.sin(this.stride), c = Math.cos(this.stride);
       this.nudge('thighL', s * 26 * walking); this.nudge('thighR', -s * 26 * walking);
       this.nudge('shinL', Math.max(0, c) * 38 * walking); this.nudge('shinR', Math.max(0, -c) * 38 * walking);
-      this.nudge('upperL', -s * 20 * walking); this.nudge('upperR', s * 20 * walking * (this.pose === 'stand' ? 1 : 0.2));
+      this.nudge('upperL', -s * 20 * walking * (this.together ? 0.1 : 1)); this.nudge('upperR', s * 20 * walking * (this.pose === 'stand' ? 1 : this.together ? 0.1 : 0.2));
       this.nudge('spine', 4 * walking, s * 4, c * 2); this.nudge('hips', 0, -s * 4, 0);
       this.body.position.y = Math.abs(c) * 0.03 * walking;
     }
     // Breathing and small shifts of weight.
     this.nudge('chest', Math.sin(t * 1.6) * 1.3); this.nudge('spine', 0, Math.sin(t * 0.43) * 2 * calm, Math.sin(t * 0.61) * 1.2 * calm);
-    this.nudge('upperL', Math.sin(t * 1.6) * 1.2, 0, -Math.sin(t * 0.8) * 1.2); this.nudge('upperR', Math.sin(t * 1.6) * 1.2, 0, Math.sin(t * 0.8) * 1.2);
+    if (!this.together) { this.nudge('upperL', Math.sin(t * 1.6) * 1.2, 0, -Math.sin(t * 0.8) * 1.2); this.nudge('upperR', Math.sin(t * 1.6) * 1.2, 0, Math.sin(t * 0.8) * 1.2); }
 
     let mouth = 0;
     if (this.busy === 'talking') {
       mouth = Math.max(0, Math.sin(t * 11) * 0.55 + Math.sin(t * 17.3) * 0.45) * 0.9;
       this.nudge('head', Math.sin(t * 3.1) * 4 * calm, Math.sin(t * 1.9) * 5 * calm, Math.sin(t * 2.3) * 2 * calm);
-      this.nudge('lowerR', Math.sin(t * 2.7) * 12 * calm, Math.sin(t * 2.1) * 8 * calm); this.nudge('lowerL', Math.sin(t * 2.2 + 1) * 7 * calm);
+      if (!this.together) { this.nudge('lowerR', Math.sin(t * 2.7) * 10 * calm, Math.sin(t * 2.1) * 6 * calm); this.nudge('lowerL', Math.sin(t * 2.2 + 1) * 4 * calm); }
     } else if (this.busy === 'coughing') {
       const beat = (t * 0.45) % 1, on = beat < 0.42 ? Math.max(0, Math.sin(beat * 45)) : 0;
       this.nudge('spine', on * 12); this.nudge('head', on * 10); this.morph('cough', beat < 0.45 ? 1 : 0.15);
@@ -156,5 +165,6 @@ export class Actor extends Rigged {
     const dart = Math.sin(t * 0.9) > 0.93 ? 9 : 0;
     this.nudge('eyeL', this.pitch * 0.3, this.yaw * 0.25 + dart); this.nudge('eyeR', this.pitch * 0.3, this.yaw * 0.25 + dart);
     super.update(dt);
+    this.held?.();
   }
 }

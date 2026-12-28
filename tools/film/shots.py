@@ -6,9 +6,9 @@ def village():
     """High summer: the camera comes down over the hedge towards the green."""
     global EXPOSURE
     EXPOSURE = .1; place('village'); sets('house'); sky(**DAY, power=.75, fill='#c9dcd8'); light('SUN', (0, 9, 0), '#ffdfa6', 4.2, size=.02).rotation_euler = Euler((math.radians(52), 0, math.radians(52)))
-    wat = Person('spinner', 1.0, -.6, .5, 'talk', face='smug'); Person('smith', 2.0, .1, -2.2, 'stand'); Person('oldwoman', -2.7, -3.2, 1.0, 'hold')
+    wat = Person('spinner', 1.0, -.6, .5, 'talk', face='smug'); Person('smith', 2.0, .1, -2.2, 'stand'); Person('oldwoman', -2.7, -3.2, 1.0, 'folded')
     a = Person('shepherd', 0, 0, 0, 'stand'); a.walk(-4.6, -1.2, -1.0, -3.6)
-    b = Person('alewife', 0, 0, 0, 'hold'); b.walk(4.9, -4.4, 2.9, -5.8)
+    b = Person('alewife', 0, 0, 0, 'folded'); b.walk(4.9, -4.4, 2.9, -5.8)
     d = Person('dog', -1.5, -.4, .9, beast=True, scale=DOG); prop('barrel', 4.6, 0, -1.8); prop('sack', 5.3, 0, -1.3, .5); prop('cart', -5.4, 0, .6, 2.2); prop('basket_big', 1.5, 0, -1.2) if 'basket_big' in store else None
     birds(11, (-8, 9, -16)); dust(26, (12, 3, 8), (0, 1.6, 1), power=1.0); fog('#dfe0c0', 14, 85, .85)
     camera([(0, (-5.5, 6.6, 13.5), (0, 2.6, -8)), (1, (-1.2, 1.75, 6.0), (.7, 1.45, -6))], 30)
@@ -167,7 +167,7 @@ def dread():
     """The same green, later that year. The well is deserted and people keep apart."""
     global EXPOSURE
     EXPOSURE = .15; place('village', 1.5); sky('#8f9a8c', '#66787a', '#3b4d57', power=.75, fill='#8fa9ac'); light('SUN', (0, 9, 0), '#c9c0a0', 1.1, size=.12).rotation_euler = Euler((math.radians(48), 0, math.radians(35)))
-    a = Person('priest', 0, 0, 0, 'hold', face='sad'); a.walk(.4, -5.2, 1.1, -2.2); l = prop('lantern', 0, 0, 0, 0, .8)
+    a = Person('priest', 0, 0, 0, 'folded', face='sad'); a.walk(.4, -5.2, 1.1, -2.2); l = prop('lantern', 0, 0, 0, 0, .8)
     Person('baker', -2.9, -1.7, .9, 'cower', face='fear'); Person('oldwoman', 4.0, -3.4, -1.0, 'cough', face='cough')
     prop('cart', -5.4, 0, .4, 2.6); prop('barrel', 4.9, .35, -1.2, 0, 1, (1.57, .4))
     bpy.data.objects.remove(l); fog('#8f9c94', 5, 42, .95)
@@ -222,10 +222,10 @@ def corn():
     camera([(0, (-.3, 1.5, 4.9), (.1, 1.1, -3)), (1, (.2, 5.4, 8.6), (0, .6, -5))], 30)
 
 def bargain():
-    """The survivors stand and ask. The lord has his roll of old wages."""
+    """The survivors stand and ask."""
     global EXPOSURE
     EXPOSURE = .1; place('corn'); sky('#f3dca4', '#c3c7a4', '#7ba3a8', power=.75, fill='#d9d9c0'); light('SUN', (0, 9, 0), '#ffd894', 3.8, size=.02).rotation_euler = Euler((math.radians(56), 0, math.radians(-38)))
-    l = Person('lord', 1.15, 1.75, -1.25, 'hold', face='disgust'); a = Person('reaper', -.55, 1.55, 1.2, 'talk'); b = Person('fieldwoman', -1.35, 1.2, 1.05, 'hatOff'); c = Person('apprentice', -1.75, 1.95, 1.3, 'stand')
+    l = Person('lord', 1.15, 1.75, -1.25, 'folded', face='disgust'); a = Person('reaper', -.55, 1.55, 1.2, 'talk'); b = Person('fieldwoman', -1.35, 1.2, 1.05, 'hatOff'); c = Person('apprentice', -1.75, 1.95, 1.3, 'stand')
     a.rig.animation_data_clear()   # or the breathing would fight with this
     for f in range(1, S.frame_end + 6, 5): s = math.sin(f / FPS * 3.0); a.set(a.pose, f, {'lowerR': (14 * s, 8 * s, 0), 'upperR': (-6 * s, 0, 0), 'head': (3 * s, 0, 0), 'spine': (2 * s, 0, 0)})
     for f in range(1, S.frame_end + 4, 4): a.face('talk', max(0, math.sin(f * 1.7)) * .7); [k.keyframe_insert('value', frame=f) for o in a.meshes if o.data.shape_keys for k in [o.data.shape_keys.key_blocks.get('talk')] if k]

@@ -12,7 +12,8 @@ SHOT, MODE, *REST = sys.argv[sys.argv.index('--') + 1:]
 FPS, UNIT = 24, .275
 C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))   # the game's axes to Blender's
 CI = C.inverted()
-POSES = json.load(open(ART + 'poses.json'))
+# Blender names the order of turns back to front compared with the game: its ZXY is the game's YXZ.
+POSES = json.load(open(ART + 'poses.json')); TOGETHER = POSES.pop('together', []); HANDS = json.load(open(ROOT + '/src/scene/hands.json')) if os.path.exists(ROOT + '/src/scene/hands.json') else {}
 rnd = random.Random(7)
 P = lambda x, y, z: Vector((x, -z, y))
 def rgb(h, a=1.0):
@@ -151,7 +152,7 @@ class Person:
         self.hold = bpy.data.objects.new(name + '-at', None); S.collection.objects.link(self.hold); self.rig.parent = self.hold
         self.scale = scale; self.put(x, z, facing, y, lie, scale); self.seed = rnd.random() * 9
         if beast: return
-        self.pose = dict(POSES[pose])
+        self.rest = pose in TOGETHER; self.pose = {**POSES[pose], **(HANDS[name] if self.rest else {})}
         if face: self.face(face)
         self.live(sway)
     def put(self, x, z, facing=0, y=0, lie=False, scale=None, frame=None):
@@ -164,7 +165,7 @@ class Person:
     def turn(self, n, xyz, frame=None):
         b = self.bone(n)
         if not b: return
-        c = C.to_3x3(); r = c @ Euler([math.radians(v) for v in xyz], 'YXZ').to_matrix() @ c.inverted(); rest = b.bone.matrix_local.to_3x3().normalized()
+        c = C.to_3x3(); r = c @ Euler([math.radians(v) for v in xyz], 'ZXY').to_matrix() @ c.inverted(); rest = b.bone.matrix_local.to_3x3().normalized()
         b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = (rest.inverted() @ r @ rest).to_quaternion()
         if frame: b.keyframe_insert('rotation_quaternion', frame=frame)
     def set(self, pose, frame=None, extra=None):
@@ -176,7 +177,7 @@ class Person:
         """Breathing and small shifts of weight, as in the game."""
         for f in range(1, S.frame_end + every, every):
             t = f / FPS + self.seed; s = math.sin
-            self.set(self.pose, f, {'chest': (s(t * 1.6) * 1.6 * k, 0, 0), 'spine': (0, s(t * .43) * 2 * k, s(t * .61) * 1.4 * k), 'head': (s(t * .7) * 2.5 * k, s(t * .37) * 7 * k, 0), 'upperL': (s(t * 1.6) * 1.4 * k, 0, 0), 'upperR': (s(t * 1.6) * 1.4 * k, 0, 0)})
+            self.set(self.pose, f, {'chest': (s(t * 1.6) * 1.6 * k, 0, 0), 'spine': (0, s(t * .43) * 2 * k, s(t * .61) * 1.4 * k), 'head': (s(t * .7) * 2.5 * k, s(t * .37) * 7 * k, 0), **({} if self.rest else {'upperL': (s(t * 1.6) * 1.4 * k, 0, 0), 'upperR': (s(t * 1.6) * 1.4 * k, 0, 0)})})
     def face(self, name, v=1.0):
         for o in self.meshes:
             k = o.data.shape_keys
@@ -193,7 +194,7 @@ class Person:
         for f in range(first, last + 1, 3):
             u = (f - first) / (last - first); ph = u * far * 4.4 / self.scale; s, c = math.sin(ph), math.cos(ph)
             self.put(x0 + (x1 - x0) * u, z0 + (z1 - z0) * u, face, abs(c) * .03, scale=self.scale, frame=f)
-            self.set(self.pose, f, {'thighL': (s * 26, 0, 0), 'thighR': (-s * 26, 0, 0), 'shinL': (max(0, c) * 38, 0, 0), 'shinR': (max(0, -c) * 38, 0, 0), 'upperL': (-s * 16, 0, 0), 'upperR': (s * 6, 0, 0), 'spine': (4, s * 4, 0)})
+            self.set(self.pose, f, {'thighL': (s * 26, 0, 0), 'thighR': (-s * 26, 0, 0), 'shinL': (max(0, c) * 38, 0, 0), 'shinR': (max(0, -c) * 38, 0, 0), 'upperL': (-s * (1.5 if self.rest else 16), 0, 0), 'upperR': (s * (1.5 if self.rest else 16), 0, 0), 'spine': (4, s * 4, 0)})
 
 def mesh(name, verts, faces, mat, smooth=False):
     me = bpy.data.meshes.new(name); me.from_pydata([P(*v) for v in verts], [], faces); me.update(); o = bpy.data.objects.new(name, me); S.collection.objects.link(o); me.materials.append(mat)

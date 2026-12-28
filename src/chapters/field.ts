@@ -1,3 +1,4 @@
+import { carry } from '../scene/grip';
 import { Vector3 } from 'three';
 import { text } from '../core/i18n';
 import { NEEDS } from '../game/needs';
@@ -18,7 +19,7 @@ export async function play(g: Game): Promise<void> {
   w.go(f, 'day'); w.play('village-day'); w.sounds.loop('village');
   const wat = w.person('apprentice').standUp().place(-0.9, 2.1, 0.3), will = w.person('reaper').standUp().place(0.75, 2.0, -0.35);
   const tool = (key: string) => w.keep(key, () => { const o = prop('sickle', 0, 0, 0, 0, 1 / 0.275); o.rotation.set(1.2, 0, 0); return o; });
-  wat.attach('handR', tool('sickle1'), [-1.3, 2.25, 0.6]); will.attach('handR', tool('sickle2'), [-1.3, 2.25, 0.6]);
+  carry(wat, tool('sickle1'), [0, 0.1, 0]); carry(will, tool('sickle2'), [0, 0.1, 0]);
   wat.look(will.bone('head')); will.look(wat.bone('head'));
   w.shot([0, 1.9, 6.6], [0, 1.0, 0.4], 0);
   const seen = dir.finds({ sickle: [1.55, 0.75, 2.0], village: [10.0, 3.2, -13] });
@@ -85,8 +86,8 @@ export async function play(g: Game): Promise<void> {
   again();
 
   // And then the king's law
-  const scroll = w.keep('scroll', () => prop('scroll', 0, 0, 0, 0, 0.9 / 0.275));
-  lord.attach('handR', scroll, [-1.35, 2.5, 0.7]); lord.strike('hold').setFace('smug'); w.sounds.play('page');
+  const scroll = w.keep('scroll', () => { const o = prop('scroll', 0, 0, 0, 0, 0.9 / 0.275); o.rotation.set(-Math.PI / 2, 0, 0); return o; });
+  carry(lord, scroll, [0, 0.02, 0]); lord.strike('hold').setFace('smug'); w.sounds.play('page');
   await dir.say('lord', t.law, lord);
   wat.setFace('sad');
   await dir.say('you', t.lawLine, wat);

@@ -1,3 +1,4 @@
+import { carry } from '../scene/grip';
 import { Vector3 } from 'three';
 import { text } from '../core/i18n';
 import { fill, type Game } from '../game/Game';
@@ -121,18 +122,18 @@ export async function play(g: Game): Promise<void> {
   lord.strike('offer');
   const purse = prop('purse', 0.98, 1.02, 0.72, 0.3, 0.8); w.add(purse);
   await dir.tap([{ id: 'fee', label: t.fee, at: purse }], t.steps.door);
-  w.sounds.play('coin'); purse.visible = false; doc.strike('hold');
+  w.sounds.play('coin'); purse.visible = false; doc.strike('folded'); lord.strike('folded');
   await dir.say('physician', t.feeLine, doc);
   doc.look(maud.bone('head'));
   await dir.tap([{ id: 'herbs', label: t.herbs, icon: 'herbs', at: () => doc.bone('head').getWorldPosition(new Vector3()).add(new Vector3(0, 0.1, 0.2)) }], t.steps.door);
-  const posy = prop('herbs', 0, 0, 0, 0, 2.2); doc.attach('handR', posy, [-1.3, 2.3, 0.6]); doc.strike('sniff');
+  const posy = prop('herbs', 0, 0, 0, 0, 2.2); posy.rotation.x = Math.PI; carry(doc, posy, [0, 0.45, 0]); doc.strike('sniff');
   await dir.say('physician', t.herbsLine, doc);
   void lord.walk(3.4, 1.6);
   void doc.walk(-0.1, 0.0, 1.5).then(() => doc.walk(DOC[0], DOC[1], 1.3)).then(() => doc.turnTo(-1.05, -1.5));
   w.shot([0.55, 1.55, 2.2], [-0.85, 0.85, -0.7], 1.8);
   maud.setFace('disgust'); maud.strike('folded');
   await dir.say('wisewoman', t.maud, maud);
-  posy.removeFromParent(); w.hide(lord); doc.look(hob.bone('head')); doc.setFace('plain'); maud.setFace('plain');
+  posy.removeFromParent(); doc.strike('stand'); w.hide(lord); doc.look(hob.bone('head')); doc.setFace('plain'); maud.setFace('plain');
   await dir.wait(0.3); doc.place(...DOC, 0); doc.turnTo(-1.05, -1.5);
 
   seen();
