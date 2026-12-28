@@ -28,3 +28,10 @@ One line per decision: date, what was decided, why.
 - 2026-12-28: Before two reveals the player makes a guess (`hunch-cure`, `hunch-plan`). It counts as a truth, and the stamp waits until the flea has shown the answer. There are now 24 truths.
 - 2026-12-28: In Chapter 3 the player hops to each cure as the flea instead of only tapping labels. The labels still work.
 - 2026-12-28: The sailor has trousers and boots (Theo), not the bare feet of picture 17.
+- 2026-12-28: Hopping is now "touch where you want to land" (Theo asked for clearer controls). Holding still shows the arc, and the ring sits under the finger. This replaces pulling back. One press of an arrow key hops that way.
+- 2026-12-28: In Chapter 1 the sailor scratches two places at once and only the third is safe, so a careless hop is punished. There are four rounds, from 5 seconds down to 2.8. A miss gives 1.5 seconds more, and reduced motion gives 60% more.
+- 2026-12-28: The sailor mends a rope whenever his hands are free.
+- 2026-12-28: The Chapter 2 trail shows one person's meetings at a time, with the hops running towards them. The numbered bells and the key are gone, because children found them confusing. The flea then hops the whole trail forwards.
+- 2026-12-28: Speech and questions float to empty background near the speaker (`src/rules/layout.ts`). They never move just to look better, only when somebody ends up behind them, so they are steady to read.
+- 2026-12-28: A sign says "answer" or "hop" before the controls change, and every question carries a "Your answer" tab.
+- 2026-12-28: Chapter 3 plays Theo's own vielle elegy slowed, lowered and muffled over a low held note made in code. There are still only three music files, and nothing was generated.

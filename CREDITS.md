@@ -40,7 +40,7 @@ non-commercial (NC) items only if the project is free use only, and marked **NC*
 - **Sound effects:** made in code (`src/core/Sounds.ts`).
 - **App icon and share picture:** cropped from Theo's picture 46.
 - **Graphics.ts:** began as Theo's `3d-visual-polish` skill; the effects were rewritten for this project on 28 December 2026.
-- **Pictures 01 to 49 and the three music tracks:** supplied by Theo.
+- **Pictures 01 to 49 and the three music tracks:** supplied by Theo. In Chapter 3 the game plays "Bare Vielle Elegy" slower, lower and muffled, over a held note made in code.
 
 ## Where the history comes from
 Checked 28 December 2026. Village and villagers are invented; dates, sources and ideas are real.
