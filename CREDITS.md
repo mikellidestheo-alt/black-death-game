@@ -35,11 +35,11 @@ non-commercial (NC) items only if the project is free use only, and marked **NC*
 ## Made for this project
 - **Flea:** modelled, painted and animated in Blender by the scripts in `tools/blender/`, from Theo's pictures 01 and 02.
 - **All people, animals and props:** modelled in Blender by the scripts in `tools/blender/`, from Theo's pictures. The rat runs on four legs, as Theo asked.
-- **Buildings, land, rooms and their textures:** drawn in code (`src/scene/`).
+- **Buildings, land, rooms and their textures:** drawn in code (`src/scene/`). The textures are painted once by `tools/textures/paint.mjs` and saved in `src/scene/surfaces/`.
 - **Vellum and oak textures of the overlay, icons and pointing hand:** drawn in code (`src/styles/`, `src/ui/icons.ts`).
 - **Sound effects:** made in code (`src/core/Sounds.ts`).
 - **App icon and share picture:** cropped from Theo's picture 46.
-- **Graphics.ts:** from Theo's `3d-visual-polish` skill.
+- **Graphics.ts:** began as Theo's `3d-visual-polish` skill; the effects were rewritten for this project on 28 December 2026.
 - **Pictures 01 to 49 and the three music tracks:** supplied by Theo.
 
 ## Where the history comes from
@@ -67,6 +67,14 @@ Checked 28 December 2026. Village and villagers are invented; dates, sources and
 | Plague germ found, 1894 | https://www.pasteur.fr/en/research-journal/news/alexandre-yersin-man-who-discovered-bacterium-responsible-plague |
 | Death toll | https://www.historytoday.com/archive/black-death-greatest-catastrophe-ever |
 | The name "Black Death" | https://www.etymonline.com/word/Black%20Death |
+| Find: Gascon wine, an English possession that lived by selling it to the rich | https://ehs.org.uk/wine-prices-in-anglo-gascon-trade-c-1337-c-1460/ |
+| Find: wool, its export and the king's tax on it | https://www.british-history.ac.uk/node/26121 , https://en.wikipedia.org/wiki/Medieval_English_wool_trade |
+| Find: the Assize of Bread | https://sourcebooks.web.fordham.edu/source/breadbeer.asp |
+| Find: open hearths and smoke in the roof | https://www.wealddown.co.uk/buildings/hall-house-boarhunt/ , https://www.wealddown.co.uk/?p=16403 |
+| Find: straw mattresses and shared beds | https://www.medievalists.net/2026/11/how-people-sleep-middle-ages/ |
+| Find: standing in church, and when benches came | https://buildingconservation.com/articles/sacred-secular/sacred-secular.html , https://cambridge.org/core/books/history-of-the-english-parish/peopless-church-the-nave-and-the-laity/DD6AED74A46290CFE62DC988BF2A0B4B |
+| Find: women reaping in the Luttrell Psalter | https://sites.exeter.ac.uk/pastharvests/?p=619 |
+| Find: deserted villages and Wharram Percy | https://www.english-heritage.org.uk/visit/places/wharram-percy-deserted-medieval-village/history/significance/ , https://www.english-heritage.org.uk/visit/places/wharram-percy-deserted-medieval-village/history |
 | Ashwell church writing | https://stmarysashwell.org.uk/decoding-the-large-letters/ |
 
 ## Needs checking

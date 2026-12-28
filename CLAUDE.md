@@ -20,6 +20,8 @@ worksheets are sold, so every asset must allow commercial use. Main device: curr
   Flatpak, so its `/tmp` is not ours: write files inside this repo.
 - Flea: `tools/blender/flea.py` (shape and faces), `flea_stage.py` (paint, studio), `flea_bake.py`, `flea_rig.py`, `flea_export.py`,
   then `npm run model:flea`. `BUILD_FLEA.py` runs the lot.
+- Textures: `node tools/textures/paint.mjs` paints `src/scene/surfaces/`. What each chapter downloads: `src/game/needs.ts`. Hidden finds: `src/rules/finds.ts`.
+- Speed: `node tools/shots/bench.mjs http://localhost:4173` (run it on its own; other work on the laptop spoils the figures). `node tools/export/look.mjs` lists what is inside a model.
 - Other models: `CAST.py` (people), `BEAST.py` (animals), `PROPS.py`, all in `tools/blender/`.
 - Chapters are scripts in `src/chapters/`, told through `src/ui/Director.ts`. All student-facing words are in `src/i18n/en.json`. Rules and right answers are in `src/rules/`.
 - Overlay styles are split up in `src/styles/`: change colours and fonts in `tokens.css`.

@@ -19,3 +19,12 @@ One line per decision: date, what was decided, why.
 - 2026-12-28: Tags that mark an exact place hang beside it on twine from a brass ring, so they do not cover the face or boil the player is looking at.
 - 2026-12-28: The dodge in Chapter 1 gives more time after each miss, so nobody gets stuck.
 - 2026-12-28: On upright phones the ledger runs across the top and the camera drops the scene to make room.
+- 2026-12-28: The 3D effects were rewritten as one short chain (one sharp picture, half-size shading of corners, glow, one finishing pass) because the old chain took most of every frame.
+- 2026-12-28: On a slow device the 3D picture gets softer before any effect is switched off. The words always stay sharp.
+- 2026-12-28: Textures are painted once by `tools/textures/paint.mjs` and shipped as files, not drawn while the player waits.
+- 2026-12-28: Each chapter's downloads are listed in `src/game/needs.ts`, and the next chapter downloads quietly while this one is played.
+- 2026-12-28: Theo's four in-game pictures (45, 47, 48, 49) are kept at full size in `art/ingame/`. The game uses smaller WebP copies.
+- 2026-12-28: Eight history finds are hidden in the scenes. They are optional, never count towards the truth score, and there are none in the pit.
+- 2026-12-28: Before two reveals the player makes a guess (`hunch-cure`, `hunch-plan`). It counts as a truth, and the stamp waits until the flea has shown the answer. There are now 24 truths.
+- 2026-12-28: In Chapter 3 the player hops to each cure as the flea instead of only tapping labels. The labels still work.
+- 2026-12-28: The sailor has trousers and boots (Theo), not the bare feet of picture 17.

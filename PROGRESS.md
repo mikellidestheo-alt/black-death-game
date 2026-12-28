@@ -7,7 +7,8 @@ What is done, what is next, anything blocked.
 - **All models:** flea, 17 people, dog, rat, toad, chicken, and all props.
 - **Overlay:** vellum, oak and wax (`src/styles/`), with parchment tags tied to brass rings in the scene.
 - **Offline play:** after one visit the built game opens and plays with no internet.
-- **Tests:** 32 rule tests; a scripted player (`tools/shots/play.mjs`) and a checker for menus, settings and offline play (`tools/shots/extras.mjs`).
+- **Speed, graphics and engagement pass (28 December 2026):** new effects chain, painted textures, wind, grass, corn, trees, sky and reflections; eight hidden finds, two guesses before reveals, flea hops at night in Chapters 2 and 3, scores for each chapter.
+- **Tests:** 33 rule tests; `tools/shots/bench.mjs` for speed; a scripted player (`tools/shots/play.mjs`) and a checker for menus, settings and offline play (`tools/shots/extras.mjs`).
 
 ## Theo to do
 - Play it on a real iPad, an Android phone and a school computer. Everything so far was tested in desktop Chrome at those sizes, not on the devices, and not in Safari.
