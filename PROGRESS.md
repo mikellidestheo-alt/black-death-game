@@ -14,6 +14,7 @@ What is done, what is next, anything blocked.
 - **Sound effects (28 December 2026):** 18 recorded sounds (coughs, sneeze, animals, bell, spade, background). `tools/shots/sounds.mjs` checks them.
 - **Worksheet pack (28 December 2026):** made and kept outside this repo, because it is a paid product and this repo is public.
 - **Tests:** 40 rule tests; `tools/shots/scratch.mjs` for the hopping and scratching; `tools/shots/bench.mjs` for speed; a scripted player (`tools/shots/play.mjs`) and a checker for menus, settings and offline play (`tools/shots/extras.mjs`).
+- **Its own address (28 December 2026):** the Cloudflare Worker `black-death` builds every push to `main` and serves https://blackdeath.historygamesroom.com. The museum has its portrait and About page (repo `history-games-room`).
 
 ## Theo to do
 - Play it on a real iPad, an Android phone and a school computer. Everything so far was tested in desktop Chrome at those sizes, not on the devices, and not in Safari.
@@ -21,8 +22,7 @@ What is done, what is next, anything blocked.
 - Watch the opening film with sound: no person has heard the narrator and music together yet.
 - Listen to the music joins and the sound effects. No person has heard them yet.
 - Say which tools made the 49 pictures and 3 tracks (`CREDITS.md`). Theo has confirmed the licences.
-- The pack prints the test link. When the game has its own address, change it in the pack too.
-- Connect the Cloudflare Worker `black-death` to this repo (build command `npm run build`, output `dist`) before making the repo private, because the test link stops working then.
+- The pack prints the test link. The game's own address now works, so change it in the pack before selling it.
 
 ## Next
 - Fixes from Theo's testing, then the website steps in `BUILD_PLAN.md` section 11.
