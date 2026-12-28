@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+screenshots/
+*.log
+art/blender/bake/
+*.blend1
+art/blender/export/
+__pycache__/
