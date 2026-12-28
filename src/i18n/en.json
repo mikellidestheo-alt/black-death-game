@@ -4,6 +4,7 @@
  "loading": "Waking the flea…",
  "loadError": "Something did not load. Check your connection, then reload the page.",
  "noWebgl": "This game needs 3D graphics, and this browser has them turned off. Try the latest Safari or Chrome.",
+ "pictureLost": "The 3D picture has stopped. Wait two minutes, then refresh this page. Finished chapters are saved.",
  "ui": {
   "start": "Start the story",
   "carryOn": "Carry on",
@@ -775,7 +776,8 @@
   "lines": [
    "Code: Three.js (MIT). Fonts: IM Fell English, EB Garamond and Grenze Gotisch (SIL OFL).",
    "Map: Natural Earth (public domain).",
-   "3D models made for this game in Blender. Sound effects made in code.",
+   "3D models made for this game in Blender. Coughs, animals, weather and other sound effects: elevenlabs.io. The rest are made in code.",
+   "Opening film made in Blender with the game's own models. Narration: elevenlabs.io (voice: Jack Smith).",
    "Concept pictures and music supplied by the History Games Room."
   ],
   "sources": "Where the history comes from",
@@ -848,5 +850,35 @@
     "text": "About 3,000 deserted medieval villages survive as bumps in the ground in Britain. Plague was only part of the story. At Wharram Percy in Yorkshire, some families were later forced out as landowners turned to sheep."
    }
   }
+ },
+ "film": {
+  "watch": "Watch the film",
+  "label": "The opening film",
+  "skip": "Skip the film",
+  "tap": "Tap to begin",
+  "pause": "Pause",
+  "go": "Play",
+  "mute": "Turn the sound off",
+  "sound": "Turn the sound on",
+  "voice": "Narration: elevenlabs.io",
+  "lines": [
+   "England, the summer of 1348.",
+   "The corn is growing, and village life goes on as it always has.",
+   "But travellers bring terrible news.",
+   "A deadly sickness is crossing Europe, from port to port.",
+   "And England is next.",
+   "That summer it comes ashore in Dorset, carried on a ship.",
+   "Soon, people in the port begin to die.",
+   "It spreads from town to town, and village to village.",
+   "Fever. Painful swellings. Often, death within days.",
+   "No one knows what causes it, or how to stop it.",
+   "In two years, it may have killed around half the people of England.",
+   "Whole families are gone, and the churchyards are full.",
+   "Corn stands uncut, with too few hands to bring in the harvest.",
+   "Those who survive begin to ask for better pay.",
+   "England will not be the same again.",
+   "This is the story of one village.",
+   "And of what really brought the Black Death to its door."
+  ]
  }
 }

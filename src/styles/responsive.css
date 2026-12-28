@@ -71,6 +71,7 @@
 }
 /* Sideways phone: very little height */
 @media (max-height: 500px) {
+  .film { gap: 4px; } .reel { width: min(100vw, (100dvh - 60px) * 16 / 9); } .film .skip { padding-block: .2rem .3rem; min-height: 44px; } .round { width: 44px; height: 44px; }
   .ask.grid .option small { display: none; }
   .ask:not(.grid) .options:has(> :nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
   .map, .maptext { width: min(100%, 92vh); }
@@ -82,6 +83,9 @@
 }
 /* Upright phone: the ledger runs across the top in two columns, and the camera looks a little higher to make room */
 @media (max-width: 600px) {
+  /* The words sit under the film, not over it. */
+  .film .reel { padding-bottom: 7.5rem; }
+  .film .caption { bottom: auto; top: calc(56.25vw + .6rem); width: 94%; max-width: 94%; background: none; }
   .ask.grid .options { grid-template-columns: repeat(2, 1fr); }
   .places { grid-template-columns: 1fr; }
   .place { min-height: 0; }

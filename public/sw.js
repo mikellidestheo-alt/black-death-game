@@ -4,7 +4,7 @@ const VERSION = 'dev';
 const FILES = [];
 const NAME = `black-death-${VERSION}`;
 
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES.filter((f) => !f.startsWith('models/') && !f.startsWith('music/')))).then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES.filter((f) => !/^(models|music|film)\//.test(f)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('black-death-') && k !== NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });

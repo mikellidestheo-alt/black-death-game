@@ -2,6 +2,7 @@ import { text } from '../core/i18n';
 import { forget, saveProgress, truths, type Progress } from '../rules/progress';
 import { Director, Left } from '../ui/Director';
 import { candleScreen, chapterScreen, creditsScreen, endingScenes, titleScreen } from '../ui/screens';
+import { filmScreen } from '../ui/film';
 import { NEEDS } from './needs';
 import type { World } from './World';
 
@@ -16,6 +17,7 @@ export const fill = (s: string, v: Record<string, string | number>): string => s
 /** Moves between the title, the chapters and the candles, and keeps the save up to date. */
 export class Game {
   chapter = 0;
+  filmSeen = false;
   onChapter: (n: number) => void = () => undefined;
   private run = 0;
   constructor(readonly world: World, readonly dir: Director, readonly progress: Progress) { dir.progress = progress; }
@@ -43,6 +45,13 @@ export class Game {
   chapters(): void { void this.begin(0, () => chapterScreen(this)); }
   credits(): void { void this.begin(0, () => creditsScreen(this)); }
   ending(): void { void this.begin(0, () => endingScenes(this)); }
+  /** The opening film, then whatever comes next. */
+  film(then: () => void): void { this.filmSeen = true; void this.begin(0, async () => { await filmScreen(this); then(); }); }
+  /** A new player gets the film as soon as the page opens. Anyone with a game under way goes to the title. */
+  open(): void {
+    let skip = false; try { skip = !!sessionStorage.getItem('blackdeath.nofilm'); } catch { /* private browsing: the film plays */ }
+    if (skip || this.progress.done || Object.keys(this.progress.truths).length || this.world.settings.reducedMotion) this.title(); else this.film(() => this.title());
+  }
   play(n: number): void {
     void this.begin(n, async () => {
       const mod = await CHAPTERS[n - 1]!();

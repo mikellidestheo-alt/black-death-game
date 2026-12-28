@@ -61,6 +61,9 @@ export class Music {
     for (const k of this.buffers.keys()) if (k !== sheet.file) this.buffers.delete(k);
   }
 
+  /** Fades to silence until something else is asked for. */
+  hush(): void { this.wanted = null; this.stop(); }
+
   private stop(): void {
     const c = this.current;
     if (!c || !this.ctx) return;

@@ -1,6 +1,7 @@
 /* Whole pages: loading, title, chapters, map, candles, ending, credits, settings. */
 .loading { position: absolute; inset: 0; display: grid; align-content: end; gap: .5rem; padding: 6vh 6vw; background: linear-gradient(#120c0833, #120c08e6), var(--oak) center/cover; color: var(--plaster); transition: opacity .5s; }
 .loading p { margin: 0; max-width: 34rem; }
+.loading.stopped { z-index: 999; } .loading.stopped .status, .loading.stopped #status { font-weight: 700; }
 .loading.done { opacity: 0; pointer-events: none; }
 
 .screen { position: absolute; inset: 0; z-index: 12; overflow: auto; color: var(--plaster); padding: calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left)); }
@@ -14,6 +15,15 @@
 .title h1 { font-family: var(--black); font-weight: 600; font-size: clamp(2.6rem, 7.4vh + 1rem, 5.2rem); line-height: .92; max-width: 7.2em; color: #f6e8c8; }
 .title h1 span { display: block; font-size: .62em; color: var(--candle); margin-top: .12em; }
 .title p { max-width: 24rem; }
+.film { display: grid; place-content: center; justify-items: center; gap: .7rem; background: #100a07; overflow: hidden; }
+.reel { position: relative; width: min(100vw, (100dvh - 84px) * 16 / 9); }
+.reel video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #100a07; cursor: pointer; }
+.film .caption { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; width: max-content; max-width: 88%; margin: 0; padding: .3rem .95rem .4rem; background: #1b120ce0; color: #f7ecd2; font-size: 1.15em; line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none; }
+.film .caption[hidden] { display: none; }
+.begin { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 1.6em; white-space: nowrap; }
+.begin[hidden] { display: none; }
+.reelbar { display: flex; align-items: center; gap: 12px; }
+.round { display: grid; place-items: center; width: 48px; height: 48px; color: #f3e6ca; background: #3a2618; border: 2px solid var(--brass); border-radius: 50%; }
 .places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: min(60rem, 100%); }
 .place { position: relative; display: grid; align-content: start; gap: .1rem; padding: 1.05rem 1.3rem 1.1rem; text-align: left; color: var(--ink); min-height: 8.4rem; transition: transform .12s; }
 .place:nth-child(even)::before { clip-path: var(--torn-c); }

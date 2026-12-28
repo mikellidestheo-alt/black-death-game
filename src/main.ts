@@ -23,7 +23,7 @@ function start(): void {
   status.textContent = text.loading;
   const settings = loadSettings(), music = new Music(settings.music), sounds = new Sounds(settings.sounds);
   let engine: Engine;
-  try { engine = new Engine(stage, settings.graphics); } catch { status.textContent = text.noWebgl; return; }
+  try { engine = new Engine(stage, settings.graphics); } catch { let stopped = false; try { stopped = !!sessionStorage.getItem('blackdeath.nofilm'); } catch { /* private browsing */ } status.textContent = stopped ? text.pictureLost : text.noWebgl; return; }
   engine.gfx.prepareScene(engine.scene);
   const world = new World(engine, settings, music, sounds);
   const dir = new Director(world, document.body);
@@ -47,12 +47,21 @@ function start(): void {
   addEventListener('pointerup', wake); addEventListener('keyup', wake);
 
   engine.start();
+  // Some computers' graphics crash when a video starts. The browser then allows no 3D for about two minutes, so say so, and leave the film out next time.
+  engine.renderer.domElement.addEventListener('webglcontextlost', () => {
+    const film = !!dir.root.querySelector('.film');
+    setTimeout(() => {
+      if (!engine.renderer.getContext().isContextLost()) return;
+      if (film) try { sessionStorage.setItem('blackdeath.nofilm', '1'); } catch { /* private browsing */ }
+      music.hush(); sounds.loop(null); loading.classList.remove('done'); loading.classList.add('stopped'); document.body.append(loading); status.textContent = text.pictureLost;
+    }, 2500);
+  });
   world.load(NEEDS[0]!).catch((e: unknown) => { console.error(e); status.textContent = text.loadError; });
   const n = Number(params.get('chapter'));
-  if (params.has('debug') && n) game.play(n); else game.title();
+  if (params.has('debug') && n) game.play(n); else if (params.has('debug') && !params.has('film')) game.title(); else game.open();
   {
     // The cover lifts when there is something behind it to see.
-    const look = setInterval(() => { if (!dir.root.querySelector('.screen, .veil.on, .say')) return; clearInterval(look); setTimeout(() => { loading.classList.add('done'); setTimeout(() => loading.remove(), 700); }, 120); }, 50);
+    const look = setInterval(() => { if (!dir.root.querySelector('.screen, .veil.on, .say')) return; clearInterval(look); setTimeout(() => { loading.classList.add('done'); setTimeout(() => { if (loading.classList.contains('done')) loading.remove(); }, 700); }, 120); }, 50);
   }
 
   if (params.has('debug')) {

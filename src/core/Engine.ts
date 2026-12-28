@@ -59,6 +59,9 @@ export class Engine {
     });
   }
 
+  /** Stops drawing while something covers the whole picture, such as the film. */
+  rest(on: boolean): void { this.held += on ? 1 : -1; if (!on) this.dog.fresh(); }
+
   /** Gets a new scene ready while the screen is covered, then lets drawing go on. */
   async ready(): Promise<void> {
     this.held++;

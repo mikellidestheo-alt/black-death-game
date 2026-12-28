@@ -15,7 +15,7 @@ async function titleScene(g: Game): Promise<void> {
   const [{ TitleScene }] = await g.dir.after(Promise.all([import('../scene/outdoors').then((m) => { titlePlace ??= new m.TitleScene(); return m; }), w.load(NEEDS[0]!)]));
   w.go(titlePlace!, 'night');
   const f = w.flea(); f.root.visible = true; f.root.scale.setScalar(1.45); f.root.position.copy(TitleScene.SEAT); f.root.rotation.y = -0.18; f.setFace('smug'); f.play('idle');
-  w.play('flea-night'); w.sounds.loop('wind');
+  w.play('flea-night'); w.sounds.loop('night');
   await g.dir.after(w.engine.ready());
 }
 const button = (label: string, cls: string, go: () => void): HTMLButtonElement => { const b = el('button', { type: 'button', class: cls }, label); b.addEventListener('click', go); return b; };
@@ -27,8 +27,8 @@ export async function titleScreen(g: Game): Promise<void> {
   const p = g.progress, next = Math.min(CHAPTERS, p.done + 1);
   setTimeout(() => void g.world.fetchAhead(NEEDS[next]!), 1200);
   const [a, b] = text.title.split(': ') as [string, string];
-  const start = button(p.done === 0 ? text.ui.start : p.done >= CHAPTERS ? text.ui.again : text.ui.carryOn, 'big', () => (p.done >= CHAPTERS ? g.chapters() : g.play(next)));
-  show(g, el('section', { class: 'screen title' }, el('h1', {}, `${a}:`, el('span', {}, b)), el('div', { class: 'buttons' }, start, button(text.ui.chapters, 'quiet', () => g.chapters()), button(text.ui.credits, 'quiet', () => g.credits())), el('p', { class: 'turnme' }, text.ui.turn)));
+  const start = button(p.done === 0 ? text.ui.start : p.done >= CHAPTERS ? text.ui.again : text.ui.carryOn, 'big', () => (p.done >= CHAPTERS ? g.chapters() : p.done === 0 && !g.filmSeen && !g.world.settings.reducedMotion ? g.film(() => g.play(1)) : g.play(next)));
+  show(g, el('section', { class: 'screen title' }, el('h1', {}, `${a}:`, el('span', {}, b)), el('div', { class: 'buttons' }, start, button(text.ui.chapters, 'quiet', () => g.chapters()), button(text.ui.credits, 'quiet', () => g.credits()), button(text.film.watch, 'quiet', () => g.film(() => g.title()))), el('p', { class: 'turnme' }, text.ui.turn)));
 }
 
 /** Asks before anything that cannot be undone. */
