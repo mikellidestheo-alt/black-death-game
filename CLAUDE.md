@@ -20,7 +20,11 @@ worksheets are sold, so every asset must allow commercial use. Main device: curr
   Flatpak, so its `/tmp` is not ours: write files inside this repo.
 - Flea: `tools/blender/flea.py` (shape and faces), `flea_stage.py` (paint, studio), `flea_bake.py`, `flea_rig.py`, `flea_export.py`,
   then `npm run model:flea`. `BUILD_FLEA.py` runs the lot.
-- Screenshots and play tests: `tools/shots/`. Serve the build on port 4173 first.
+- Other models: `CAST.py` (people), `BEAST.py` (animals), `PROPS.py`, all in `tools/blender/`.
+- Chapters are scripts in `src/chapters/`, told through `src/ui/Director.ts`. All student-facing words are in `src/i18n/en.json`. Rules and right answers are in `src/rules/`.
+- Overlay styles are split up in `src/styles/`: change colours and fonts in `tokens.css`.
+- Play tests, on a built game served on port 4173: `node tools/shots/play.mjs http://localhost:4173 <out> 1180x820 all quiet pace=5` plays it all and reports problems
+  (also `wrong`, `keys`, `shots`, `fx=off`, `set=largeText:true`, or a chapter number). `tools/shots/extras.mjs` checks menus, settings and offline play.
 
 ## First thing in a new project
 1. The `frontend-design` and `ui-ux-pro-max` skills are already in `.claude/skills/`. Use them for all UI work.

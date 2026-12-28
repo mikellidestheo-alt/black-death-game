@@ -120,5 +120,11 @@ export class World {
     cam.position.copy(this.at.pos).sub(this.at.look).multiplyScalar(back).add(this.at.look);
     if (!this.settings.reducedMotion) { cam.position.x += Math.sin(this.clock * 0.31) * 0.03; cam.position.y += Math.sin(this.clock * 0.23) * 0.02; }
     cam.lookAt(this.at.look);
+    // On an upright screen the camera stands further back, so ignore anything (a post, a wall) that got between, and
+    // lower the picture a little to leave the top for the notes.
+    const c = this.engine.renderer.domElement, tall = cam.aspect < 0.75;
+    cam.near = back > 1.02 ? Math.max(0.05, cam.position.distanceTo(this.at.look) * (1 - 1 / back) * 0.95) : 0.05;
+    if (tall) cam.setViewOffset(c.clientWidth, c.clientHeight, 0, -c.clientHeight * 0.09, c.clientWidth, c.clientHeight); else if (cam.view?.enabled) cam.clearViewOffset();
+    cam.updateProjectionMatrix();
   }
 }

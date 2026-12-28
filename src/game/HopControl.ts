@@ -117,6 +117,6 @@ export class HopControl {
     // Leans towards the thing he has to reach, so it is never off the screen.
     const t = this.targets.length === 1 && this.targets[0] !== this.on ? this.targets[0]!.at() : this.pos;
     const mx = (this.pos.x + t.x) / 2, my = (this.pos.y + t.y) / 2, far = Math.hypot(t.x - this.pos.x, t.y - this.pos.y) * 0.45;
-    this.world.follow([mx * 0.75, my * 0.75 + 0.95 + lift * 0.3, this.pos.z * 0.5 + D + far], [mx * 0.9, my * 0.9 + 0.38 + lift * 0.4, this.pos.z * 0.6 - 0.2], Math.min(1, dt * (this.hop ? 5 : 3)));
+    this.world.follow([mx * 0.75, my * 0.75 + 0.95 + lift * 0.3, this.pos.z * 0.5 + D + far], [mx * 0.9, my * 0.9 + (this.targets.length === 1 ? 0.2 : 0.38) + lift * 0.4, this.pos.z * 0.6 - 0.2], Math.min(1, dt * (this.hop ? 5 : 3)));
   }
 }

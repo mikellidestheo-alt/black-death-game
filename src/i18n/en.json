@@ -494,7 +494,7 @@
    "text": "In later plagues, such as London in 1563 and 1665, orders were given to kill cats and dogs. People thought that they spread it. The fleas were the real problem."
   },
   "night": "Night again. Let's see how your two ideas went.",
-  "nightNext": "And the other one",
+  "nightNext": "Now for the other one.",
   "end": "Four ideas, two plans, and I'm still not on the list. Although one of you is getting warm.",
   "rumour": "I hear that across the sea they are blaming their own neighbours. That is what fear does.",
   "marchers": "Others march from town to town, and the crowds follow.",
@@ -715,7 +715,7 @@
   },
   "serfdom": {
    "name": "Serfdom slowly faded away",
-   "why": "It took well over a hundred years for villagers to stop being tied to a lord's land."
+   "why": "It began soon, but it took well over a hundred years for villagers to stop being tied to a lord's land."
   }
  },
  "candles": {
@@ -754,7 +754,7 @@
   "title": "Credits",
   "made": "A game by Theo for the History Games Room. The village and its people are invented. The dates, sources and ideas are real.",
   "lines": [
-   "Code: Three.js (MIT). Fonts: Grenze Gotisch and Alegreya Sans (SIL OFL).",
+   "Code: Three.js (MIT). Fonts: IM Fell English, EB Garamond and Grenze Gotisch (SIL OFL).",
    "Map: Natural Earth (public domain).",
    "3D models made for this game in Blender. Sound effects made in code.",
    "Concept pictures and music supplied by Theo."

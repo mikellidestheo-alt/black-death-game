@@ -46,7 +46,7 @@ export class Sickroom extends Place {
   setTime(t: TimeOfDay, scene: Scene): Mood {
     const m = this.room.setTime(t === 'day' ? 'day' : 'night');
     fitSun(this.room.sun, new Vector3(1.5, 3.1, -3.4), new Vector3(0, 0.6, 0), 4.2);
-    scene.background = new Color(t === 'day' ? '#2b2119' : '#10201f'); scene.fog = new Fog(t === 'day' ? '#2b2119' : '#10201f', 7, 15);
+    scene.background = new Color(t === 'day' ? '#15100b' : '#0c1716'); scene.fog = new Fog(t === 'day' ? '#2b2119' : '#10201f', 7, 15);
     if (this.fire.light) this.fire.light.userData['power'] = t === 'day' ? 1.6 : 1.1;
     return m;
   }

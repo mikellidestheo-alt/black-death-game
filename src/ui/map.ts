@@ -8,7 +8,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const node = (tag: string, a: Record<string, string | number>, words = ''): SVGElement => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); e.textContent = words; return e; };
 const W = coast.width, H = mapHeight(W);
 /** Which side of its dot each name sits on, so none covers the coast it belongs to. */
-const NAMES: Record<string, [number, number, string]> = { steppe: [0, -20, 'middle'], sicily: [18, 30, 'start'], marseille: [16, -14, 'start'], gascony: [22, 8, 'start'], dorset: [-4, -20, 'middle'] };
+const NAMES: Record<string, [number, number, string]> = { steppe: [0, -20, 'middle'], sicily: [18, 30, 'start'], marseille: [14, 32, 'start'], gascony: [22, 8, 'start'], dorset: [-4, -20, 'middle'] };
 
 /** Real coastline with the journey so far. The ship sails the newest leg while the player watches. */
 export async function showMap(g: Game, stop: number): Promise<void> {
@@ -21,7 +21,7 @@ export async function showMap(g: Game, stop: number): Promise<void> {
   svg.append(leg, done);
   STOPS.slice(0, stop + 1).forEach((s, i) => {
     const [x, y] = place(s.lon, s.lat, W), [dx, dy, anchor] = NAMES[s.id]!;
-    svg.append(node('circle', { cx: x, cy: y, r: i === stop ? 11 : 8, fill: '#8a2f1c', stroke: '#fff3d6', 'stroke-width': 3 }), node('text', { x: x + dx, y: y + dy, 'text-anchor': anchor, 'font-size': 27, 'font-weight': 700, fill: '#2a1a11', stroke: '#f0dfb4', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'Alegreya Sans, sans-serif' }, text.stops[s.id].name));
+    svg.append(node('circle', { cx: x, cy: y, r: i === stop ? 11 : 8, fill: '#8a2f1c', stroke: '#fff3d6', 'stroke-width': 3 }), node('text', { x: x + dx, y: y + dy, 'text-anchor': anchor, 'font-size': 27, fill: '#2a1a11', stroke: '#f0dfb4', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'IM Fell English, EB Garamond, serif' }, text.stops[s.id].name));
   });
   const ship = node('g', {});
   ship.append(node('path', { d: stop ? 'M-22 4h44l-8 14h-28zM-2 2v-30M2 -28c18 4 18 18 2 24z' : 'M-22 2c6-12 18-14 24-8l12-8 6 4-6 6v10l-3 8h-4l-1-7h-12l-2 7h-4l-1-8z', fill: '#4a2c1a', stroke: '#fff3d6', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));

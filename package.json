@@ -13,8 +13,9 @@
     "model:flea": "node tools/export/compress.mjs art/blender/export/flea.glb public/models/flea.glb"
   },
   "dependencies": {
-    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/eb-garamond": "^6.0.1",
     "@fontsource/grenze-gotisch": "^6.0.1",
+    "@fontsource/im-fell-english": "^6.0.0",
     "three": "0.187.0"
   },
   "devDependencies": {

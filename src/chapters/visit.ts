@@ -39,7 +39,7 @@ async function examine(g: Game, id: PatientId, p: Actor, c: Cast, shown: (place:
   dir.goal(t.examine);
   while (found.size < PATIENTS[id].places.length) {
     const left = PATIENTS[id].places.filter((pl) => !found.has(pl));
-    const place = (await dir.tap(left.map((pl) => ({ id: pl, label: text.places[pl], icon: pl, at: spotAt(p, pl, flask) })))) as Place;
+    const place = (await dir.tap(left.map((pl) => ({ id: pl, label: text.places[pl], icon: pl, at: spotAt(p, pl, flask), ring: true })))) as Place;
     found.set(place, notes[place]!);
     c.doc.strike(place === 'flask' ? 'hold' : place === 'breath' ? 'stoop' : 'reach');
     shown(place);
@@ -235,7 +235,7 @@ export async function play(g: Game): Promise<void> {
   const left = new Set(laid);
   dir.goal(t.nightTap);
   while (left.size) {
-    const pick = await dir.tap([...left].map((l) => ({ id: l.cure, label: text.cures[l.cure].name, icon: l.cure, at: l.at })));
+    const pick = await dir.tap([...left].map((l) => ({ id: l.cure, label: text.cures[l.cure].name, icon: l.cure, at: l.at, ring: true })));
     const l = laid.find((x) => x.cure === pick)!, k = l.cure, h = help(k);
     left.delete(l);
     w.sounds.play('hop'); f.play('hop', 0.05, true);

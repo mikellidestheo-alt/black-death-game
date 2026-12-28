@@ -3,18 +3,17 @@
 What is done, what is next, anything blocked.
 
 ## Done
-- **Phase 1, set up:** project, 49 pictures and 3 tracks copied in (none missing), empty room with day and night lighting, quality levels, settings, music player, model viewer, tests, GitHub build file.
-- **Phase 2, flea:** modelled, painted, rigged, nine movements, eight face shapes, exported, hopping about the empty room by drag, touch or keyboard.
+- **The whole game:** title, six chapters, thirty candles, ending, credits, chapter list, settings, saved progress.
+- **All models:** flea, 17 people, dog, rat, toad, chicken, and all props.
+- **Overlay:** vellum, oak and wax (`src/styles/`), with parchment tags tied to brass rings in the scene.
+- **Offline play:** after one visit the built game opens and plays with no internet.
+- **Tests:** 32 rule tests; a scripted player (`tools/shots/play.mjs`) and a checker for menus, settings and offline play (`tools/shots/extras.mjs`).
 
-## STOP: waiting for Theo
-- Test on a real iPad: look, speed (the counter is bottom left), and how the hop feels.
-- Decide on the rat: a real rat on four legs (the plan) or the dressed one in picture 18.
-
-## Not done yet
-- No GitHub repo and nothing pushed. The build file has therefore never run on GitHub. Cloudflare not connected.
-- Sound effects (the Sounds switch does nothing yet). The Less gross switch has nothing to hide yet.
-- Music joins have not been listened to by a person.
-- The frame counter is for testing and comes out before release.
+## Theo to do
+- Play it on a real iPad, an Android phone and a school computer. Everything so far was tested in desktop Chrome at those sizes, not on the devices, and not in Safari.
+- Listen to the music joins and the sound effects. No person has heard them yet.
+- Say which tools made the 49 pictures and 3 tracks, and that their terms allow commercial use (`CREDITS.md`).
+- Connect the Cloudflare Worker `black-death` to this repo (build command `npm run build`, output `dist`) before making the repo private, because the test link stops working then.
 
 ## Next
-- Phase 3: The Doctor's Visit, playable with placeholder models.
+- Fixes from Theo's testing, then the website steps in `BUILD_PLAN.md` section 11, then the worksheets.

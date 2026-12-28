@@ -1,4 +1,4 @@
-import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, Fog, Group, HemisphereLight, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Points, PointsMaterial, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, type Scene } from 'three';
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, Fog, Group, HemisphereLight, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Points, PointsMaterial, ShaderMaterial, SphereGeometry, Vector2, Vector3, type Scene } from 'three';
 import type { Mood } from '../core/Graphics';
 import { skin } from './build';
 import { fitSun, type TimeOfDay } from './look';
@@ -51,7 +51,7 @@ export abstract class Outdoor extends Place {
     }));
     this.dome.name = 'sky';
     const p = new Float32Array(260 * 3);
-    for (let i = 0; i < 260; i++) { const a = i * 2.399, y = 0.12 + ((i * 0.618) % 1) * 0.88, r = Math.sqrt(1 - y * y); p.set([Math.cos(a) * r * 100, y * 100, Math.sin(a) * r * 100], i * 3); }
+    for (let i = 0; i < 260; i++) { const q = (n: number): number => { const h = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return h - Math.floor(h); }, a = q(1) * Math.PI * 2, y = 0.12 + q(2) * 0.88, r = Math.sqrt(1 - y * y); p.set([Math.cos(a) * r * 100, y * 100, Math.sin(a) * r * 100], i * 3); }
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3));
     this.stars = new Points(g, new PointsMaterial({ color: '#cfeeea', size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
     this.group.add(this.dome, this.stars, this.hemi, this.sun, this.sun.target, this.key, this.key.target);
@@ -79,14 +79,14 @@ export abstract class Outdoor extends Place {
 export class Flame {
   readonly group = new Group();
   private readonly tongue: Mesh;
-  private readonly halo: Sprite;
+  private readonly halo: Points;
   readonly light: PointLight | null;
   private t = Math.random() * 9;
   constructor(size: number, power = 0, range = 7, color = '#ffae5e') {
     // A pointed flame with a soft glow round it, never a ball of light.
     this.tongue = new Mesh(new LatheGeometry([[0, -0.95], [0.62, -0.6], [0.8, -0.1], [0.55, 0.55], [0.22, 1.15], [0, 1.7]].map(([x, y]) => new Vector2(x! * size, y! * size)), 12), new MeshBasicMaterial({ color: '#ffc46e' }));
-    this.halo = new Sprite(new SpriteMaterial({ map: soft(), color, transparent: true, opacity: 0.32, depthWrite: false, blending: AdditiveBlending }));
-    this.halo.scale.setScalar(size * 9);
+    // A point, not a sprite: the contact-shadow pass skips points but would draw a dark square for a sprite.
+    this.halo = new Points(new BufferGeometry().setFromPoints([new Vector3()]), new PointsMaterial({ map: soft(), color, size: size * 9, transparent: true, opacity: 0.32, depthWrite: false, blending: AdditiveBlending }));
     this.group.add(this.tongue, this.halo);
     this.light = power ? new PointLight(color, power, range, 1.7) : null;
     if (this.light) { this.light.position.y = size * 2; this.light.userData['power'] = power; this.group.add(this.light); }

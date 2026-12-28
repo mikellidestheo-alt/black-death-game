@@ -1,0 +1,36 @@
+/* What things are made of. Each material is painted on a layer behind the words, so torn edges never cut into text or focus rings. */
+
+/* Vellum */
+.say::after, .chart::before, .card::before, .option::before, .spot::before, .place::before, .settings::before, dialog.sure::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('./vellum.webp'), linear-gradient(168deg, var(--vellum) 30%, var(--vellum-dark));
+  background-clip: border-box; background-origin: border-box;
+  border: 10px solid transparent; border-image: var(--rule-double) 30 / 10px stretch;
+  clip-path: var(--torn-a);
+}
+/* Oak plank, with brass rivets */
+.say::before, .ask::before, .goal::before, .hint::before, .corner::before, .home::before, .quiet::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: url('./oak.webp'), linear-gradient(#5a3d28 0 2px, transparent 2px calc(100% - 3px), #0e0805 calc(100% - 3px)), linear-gradient(180deg, #3a2618, var(--oak));
+  clip-path: var(--notch);
+}
+.say::before, .ask::before {
+  --rivet: radial-gradient(circle at 38% 32%, #f7dd9c 0 1.2px, #c79a4b 2px 3.4px, #5d3f17 4.2px, #0d0704 4.8px 5.4px, transparent 5.8px);
+  background: var(--rivet) 11px 2px / 12px 12px no-repeat, var(--rivet) calc(100% - 11px) 4px / 12px 12px no-repeat, var(--rivet) 10px calc(100% - 3px) / 12px 12px no-repeat, var(--rivet) calc(100% - 15px) calc(100% - 2px) / 12px 12px no-repeat,
+    url('./oak.webp'), linear-gradient(#5a3d28 0 2px, transparent 2px calc(100% - 3px), #0e0805 calc(100% - 3px)), linear-gradient(180deg, #402a1b, var(--oak));
+}
+.say, .ask, .goal, .hint, .corner, .home, .quiet, .chart, .card, .option, .spot, .place, .settings, dialog.sure { isolation: isolate; background: none; border: 0; border-radius: 0; box-shadow: none; }
+
+/* Red wax and rubric ink */
+.next, .big, .hold, .plain, dialog.sure .stay {
+  position: relative; border-radius: 0; color: #f8ecd2; font-family: var(--display); font-weight: 400; letter-spacing: .01em;
+  background: url('./vellum.webp'), radial-gradient(120% 160% at 28% 12%, #b23a26, var(--rubric) 46%, var(--rubric-dark));
+  clip-path: none; border: 2px solid #3d0b06; outline-offset: 3px;
+  box-shadow: inset 0 0 0 3px #0000, inset 0 0 0 4px #e9b59a66, 3px 3px 0 #1a0d07;
+  transition: transform .12s;
+}
+.next::after, .big::after { content: ''; display: inline-block; vertical-align: -.16em; width: 1.75em; height: 1.1em; margin-left: .55em; background: var(--hand-pale) center / contain no-repeat; }
+@media (hover: hover) { .next:not(:disabled):hover, .big:hover, .plain:hover { transform: translateX(3px); } }
+.next:active, .big:active, .plain:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 4px #e9b59a66, 1px 1px 0 #1a0d07; }
+.next:disabled { background: #59483a; border-color: #2b1e16; color: #e3d5b6; cursor: default; }
+.next:disabled::after { opacity: .5; }

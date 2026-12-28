@@ -1,0 +1,92 @@
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg) scale(1.5); } 12%, 75% { opacity: 1; transform: translate(-50%, -50%) rotate(-5deg); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg); } }
+@keyframes flicker { 0%, 100% { transform: scale(1); } 40% { transform: scale(.94, 1.06); } 70% { transform: scale(1.03, .96); } }
+@keyframes snuff { 0% { filter: brightness(2.2); } 100% { filter: none; } }
+
+
+/* Upright tablet */
+@media (max-width: 900px) and (min-height: 501px) {
+  .ask.grid .options { grid-template-columns: repeat(2, 1fr); }
+  .side { width: min(16rem, 46vw); }
+  .places { grid-template-columns: repeat(2, 1fr); }
+  .candles { grid-template-columns: repeat(6, 1fr); }
+  .card { flex-direction: column; }
+  .card img { flex: none; height: 32vh; width: calc(100% - 44px); margin: 22px 22px 0; object-position: 50% 25%; }
+}
+/* Any phone */
+@media (max-height: 500px), (max-width: 600px) {
+  :root { --text: 1.1rem; }
+  body.large { --text: 1.32rem; }
+  h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.5rem; }
+  button, select { min-height: 44px; min-width: 44px; }
+  .settings { padding: .5rem .9rem .8rem; }
+  .row { min-height: 44px; }
+  .row input { width: 30px; height: 30px; }
+  .row input:checked::after { left: 6px; top: -9px; width: 10px; height: 23px; }
+  .goal { padding: .35rem 1.1rem .45rem .9rem; font-size: 1.05em; max-width: calc(100vw - 130px); }
+  .home { right: calc(62px + env(safe-area-inset-right)); }
+  .foot { bottom: calc(15px + env(safe-area-inset-bottom)); width: min(38rem, calc(100vw - 34px)); gap: 9px; }
+  .say { min-height: 64px; padding: .7rem .7rem .65rem 1.05rem; column-gap: .6rem; }
+  .say::before { inset: -7px -9px -8px -8px; }
+  .say p { font-size: 1.06em; line-height: 1.2; }
+  .say strong { top: -1.35rem; font-size: 1.12em; }
+  .seal { width: 50px; height: 48px; }
+  .seal::after { width: 31px; height: 20px; }
+  .ask { padding: .4rem .5rem .55rem; }
+  .ask .prompt { margin-bottom: .35rem; font-size: 1.1em; }
+  .options { gap: 4px; }
+  .option { padding: .2rem .8rem .25rem; gap: .5rem; }
+  .next.wide { margin-top: 6px; }
+  .spot { padding: .15rem .7rem .2rem 1.6rem; max-width: 11rem; }
+  .side { top: calc(66px + env(safe-area-inset-top)); right: calc(9px + env(safe-area-inset-right)); width: 13rem; }
+  .chart { padding: .6rem .7rem .55rem 1.35rem; transform: none; }
+  .chart::before { background: linear-gradient(90deg, transparent .95rem, #a4382a88 .95rem calc(.95rem + 1.5px), transparent calc(.95rem + 1.5px)), url('./vellum.webp'), linear-gradient(168deg, var(--vellum) 30%, var(--vellum-dark)); border-width: 7px; border-image-width: 7px; }
+  .chart h3 { font-size: 1.15em; }
+  .chart li { font-size: .92em; grid-template-columns: 18px 1fr; gap: .35rem; padding: .1rem 0; }
+  .chart li .icon { width: 18px; height: 18px; }
+  .card .words { margin: 12px 6px; padding: .5rem 1.1rem .6rem; gap: .35rem; }
+  .card::before { border-width: 10px; border-image-width: 10px; }
+  .card p { font-size: 1.04em; line-height: 1.24; }
+  .screen { padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+  .screen.solid { gap: .55rem; }
+  .screen h2 { font-size: 1.55rem; }
+  .places { gap: 8px; }
+  .place { min-height: 5.6rem; padding: .65rem 1rem .7rem; }
+  .place b { font-size: 1.35em; }
+  .title h1 { font-size: 2.5rem; }
+  .stamp { font-size: 1.7rem; }
+  .win { font-size: .82em; }
+  .win svg { max-width: 34px; }
+  .candles { gap: 3px 6px; }
+  .hold { min-height: 56px; padding: .4rem 1.4rem; font-size: 1.2em; min-width: 9rem; }
+}
+/* Sideways phone: very little height */
+@media (max-height: 500px) {
+  .ask.grid .option small { display: none; }
+  .ask:not(.grid) .options:has(> :nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+  .map, .maptext { width: min(100%, 92vh); }
+  /* Who, when and why sit beside their answers to save height. */
+  .facts { grid-template-columns: auto 1fr; column-gap: .9rem; align-items: baseline; }
+  .facts dt { max-width: 8.5rem; font-size: 1em; }
+  .facts dd { margin-bottom: .25rem; }
+  .screen.solid > h2:first-child { max-width: calc(100vw - 250px); }
+}
+/* Upright phone: the ledger runs across the top in two columns, and the camera looks a little higher to make room */
+@media (max-width: 600px) {
+  .ask.grid .options { grid-template-columns: repeat(2, 1fr); }
+  .places { grid-template-columns: 1fr; }
+  .place { min-height: 0; }
+  .candles { grid-template-columns: repeat(5, 1fr); }
+  .marks { grid-template-columns: 1fr; }
+  .maptext { flex-direction: column; align-items: stretch; }
+  .goal { font: 600 .98em/1.12 var(--book); padding: .4rem .9rem .5rem .8rem; }
+  .side { left: 8px; right: 8px; width: auto; top: calc(max(66px, var(--goal, 0px) + 22px) + env(safe-area-inset-top)); }
+  .side .chart ul { grid-template-columns: 1fr 1fr; column-gap: .6rem; }
+  .side .chart .meter { margin-top: .2rem; }
+  .side .chart .meter i { height: 12px; }
+  .turnme { display: block; font-size: .95em; color: var(--plaster-dim); }
+}
+body.calm *, body.calm *::before, body.calm *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; }
+body.calm .stamp { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

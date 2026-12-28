@@ -6,13 +6,14 @@ import { answer, type Progress, type Question } from '../rules/progress';
 import { el } from './dom';
 import { icon } from './icons';
 
-export interface Spot { id: string; label: string; at: Vector3 | Object3D | (() => Vector3); icon?: string }
+export interface Spot { id: string; label: string; at: Vector3 | Object3D | (() => Vector3); icon?: string; ring?: boolean }
 export interface Option { id: string; label: string; note?: string; icon?: string }
 export interface Card { title: string; text: string }
 export type Speaker = keyof typeof text.people;
 /** Thrown through a chapter when the player leaves it. */
 export class Left extends Error {}
 
+const SVG = 'http://www.w3.org/2000/svg';
 const v = new Vector3();
 
 /** Everything on top of the 3D picture: speech, labels, choices and history cards. All real buttons, so touch, mouse and keyboard work alike. */
@@ -24,13 +25,15 @@ export class Director {
   private readonly side = el('div', { class: 'side' });
   private readonly veil = el('div', { class: 'veil' });
   private readonly rejects = new Set<(e: Error) => void>();
-  private live: { spot: Spot; node: HTMLElement }[] = [];
+  private live: { spot: Spot; node: HTMLElement; ring: HTMLElement | null; under: SVGPathElement; over: SVGPathElement }[] = [];
+  private readonly twine = document.createElementNS(SVG, 'svg');
   private fixed: { at: Vector3; node: HTMLElement }[] = [];
   private timers: { left: number; go: () => void }[] = [];
   private lastCard = '';
   progress!: Progress;
 
   constructor(readonly world: World, host: HTMLElement) {
+    this.twine.setAttribute('class', 'twine'); this.twine.setAttribute('aria-hidden', 'true'); this.spotBox.append(this.twine);
     this.root.append(this.spotBox, this.goalBox, this.side, this.foot, this.veil);
     host.append(this.root);
     world.engine.each((dt) => this.update(dt));
@@ -41,7 +44,7 @@ export class Director {
     const e = new Left('left');
     for (const r of [...this.rejects]) r(e);
     this.rejects.clear(); this.timers = [];
-    this.foot.replaceChildren(); this.side.replaceChildren(); this.spotBox.replaceChildren(); this.live = []; this.fixed = [];
+    this.foot.replaceChildren(); this.side.replaceChildren(); this.twine.replaceChildren(); this.spotBox.replaceChildren(this.twine); this.live = []; this.fixed = [];
     this.goal(''); this.veil.classList.remove('on'); this.root.querySelectorAll('.card-back').forEach((n) => n.remove());
   }
   private until<T>(start: (done: (v: T) => void) => void): Promise<T> {
@@ -56,7 +59,7 @@ export class Director {
   /** Lets a chapter wait for anything else and still be cancelled. */
   after<T>(p: Promise<T>): Promise<T> { return this.until((done) => { void p.then(done); }); }
 
-  goal(t: string): void { this.goalBox.textContent = t; this.goalBox.classList.toggle('on', !!t); }
+  goal(t: string): void { this.goalBox.textContent = t; this.goalBox.classList.toggle('on', !!t); this.root.style.setProperty('--goal', t ? `${this.goalBox.offsetHeight}px` : '0px'); }
 
   async fade(change: () => void | Promise<void>, line = ''): Promise<void> {
     this.veil.textContent = line; this.veil.classList.add('on');
@@ -71,7 +74,7 @@ export class Director {
 
   /** One line of speech. Tap anywhere, or press Enter, to go on. */
   async say(who: Speaker | null, words: string, actor?: Actor): Promise<void> {
-    const next = el('button', { type: 'button', class: 'next' }, text.ui.next);
+    const next = el('button', { type: 'button', class: 'next seal', title: text.ui.next }, el('span', {}, text.ui.next));
     const box = el('div', { class: `say${who === 'flea' ? ' flea' : ''}` }, ...(who ? [el('strong', {}, text.people[who])] : []), el('p', {}, words), next);
     this.foot.replaceChildren(box);
     const was = actor?.busy;
@@ -101,11 +104,15 @@ export class Director {
     const mine = list.map((spot) => {
       const node = el('button', { type: 'button', class: `spot ${kind}`, 'data-id': spot.id }, ...(spot.icon ? [icon(spot.icon, 22)] : []), el('span', {}, spot.label));
       node.addEventListener('click', () => { this.world.sounds.play('tap'); pick(spot.id); });
-      return { spot, node };
+      // A tag that marks an exact place hangs beside it on twine, so it never covers what the player is looking at.
+      const ring = spot.ring ? el('i', { class: 'ring', 'aria-hidden': 'true' }) : null, under = document.createElementNS(SVG, 'path'), over = document.createElementNS(SVG, 'path');
+      under.setAttribute('class', 'under');
+      if (ring) this.twine.append(under, over);
+      return { spot, node, ring, under, over };
     });
-    this.live.push(...mine); this.spotBox.append(...mine.map((m) => m.node)); this.placeSpots();
+    this.live.push(...mine); this.spotBox.append(...mine.flatMap((m) => (m.ring ? [m.ring, m.node] : [m.node]))); this.placeSpots();
     if (focus) this.focus(mine[0]?.node);
-    const drop = (m: (typeof mine)[number]): void => { m.node.remove(); this.live = this.live.filter((x) => x !== m); };
+    const drop = (m: (typeof mine)[number]): void => { m.node.remove(); m.ring?.remove(); m.under.remove(); m.over.remove(); this.live = this.live.filter((x) => x !== m); };
     return { close: () => mine.forEach(drop), drop: (id) => mine.filter((m) => m.spot.id === id).forEach(drop) };
   }
   async tap(list: readonly Spot[], goal = ''): Promise<string> {
@@ -199,24 +206,34 @@ export class Director {
     for (const f of this.fixed) { const p = this.world.onScreen(f.at); f.node.style.visibility = p ? 'visible' : 'hidden'; if (p) f.node.style.transform = `translate(${(p.x - f.node.offsetWidth / 2).toFixed(1)}px, ${(p.y - f.node.offsetHeight / 2).toFixed(1)}px)`; }
     if (!this.live.length) return;
     const panel = this.side.firstElementChild?.getBoundingClientRect();
-    const W = this.root.clientWidth, H = this.root.clientHeight, boxes: { x: number; y: number; w: number; h: number; node: HTMLElement }[] = [];
+    const W = this.root.clientWidth, H = this.root.clientHeight, boxes: { x: number; y: number; w: number; h: number; node: HTMLElement; tie: { x: number; y: number; ring: HTMLElement; paths: SVGPathElement[] } | null }[] = [];
     const floor = this.foot.firstElementChild ? this.foot.getBoundingClientRect().top - 6 : H - 14;
-    for (const { spot, node } of this.live) {
+    for (const { spot, node, ring, under, over } of this.live) {
       if (spot.at instanceof Vector3) v.copy(spot.at); else if (typeof spot.at === 'function') v.copy(spot.at()); else spot.at.getWorldPosition(v);
       const p = this.world.onScreen(v), w = node.offsetWidth, h = node.offsetHeight;
       node.style.visibility = p ? 'visible' : 'hidden';
+      if (ring) { ring.style.visibility = node.style.visibility; under.style.visibility = over.style.visibility = node.style.visibility; }
       if (!p) continue;
-      boxes.push({ x: Math.min(W - w / 2 - 10, Math.max(w / 2 + 10, p.x)), y: Math.min(floor - h / 2, Math.max(h / 2 + 66, p.y)), w, h, node });
+      const dx = ring ? (p.x > W / 2 ? 1 : -1) * (w / 2 + 34) : 0, dy = ring ? -26 : 0;
+      boxes.push({ x: Math.min(W - w / 2 - 10, Math.max(w / 2 + 10, p.x + dx)), y: Math.min(floor - h / 2, Math.max(h / 2 + 66, p.y + dy)), w, h, node, tie: ring && { x: p.x, y: p.y, ring, paths: [under, over] } });
     }
-    boxes.sort((a, b) => a.y - b.y);
-    for (let pass = 0; pass < 6; pass++) for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    // Nothing may hide behind the ledger. Across the top of an upright phone it is a ceiling; at the side, tags move left of it.
+    const across = panel && panel.left < 40, top = across ? panel.bottom + 8 : 62;
+    const clear = (): void => { if (panel) for (const b of boxes) if (across) b.y = Math.max(b.y, top + b.h / 2); else if (b.x + b.w / 2 > panel.left - 6 && b.y - b.h / 2 < panel.bottom + 6) b.x = Math.max(b.w / 2 + 6, panel.left - 6 - b.w / 2); };
+    clear(); boxes.sort((a, b) => a.y - b.y);
+    for (let pass = 0; pass < 10; pass++, clear()) for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i]!, b = boxes[j]!, dx = (a.w + b.w) / 2 + 6 - Math.abs(a.x - b.x), dy = (a.h + b.h) / 2 + 6 - Math.abs(a.y - b.y);
       if (dx <= 0 || dy <= 0) continue;
       const s = b.y >= a.y ? 1 : -1; a.y -= (s * dy) / 2; b.y += (s * dy) / 2;
-      a.y = Math.max(a.h / 2 + 62, a.y); b.y = Math.min(floor - b.h / 2, b.y);
+      a.y = Math.max(a.h / 2 + top, a.y); b.y = Math.min(floor - b.h / 2, b.y);
     }
-    // Nothing may hide behind the panel at the side.
-    if (panel) for (const b of boxes) if (b.x + b.w / 2 > panel.left - 6 && b.y - b.h / 2 < panel.bottom + 6) { const down = panel.bottom + 6 + b.h / 2, left = panel.left - 6 - b.w / 2; if (down - b.y < b.x - left && down < floor - b.h / 2) b.y = down; else b.x = Math.max(b.w / 2 + 6, left); }
     for (const b of boxes) b.node.style.transform = `translate(${(b.x - b.w / 2).toFixed(1)}px, ${(b.y - b.h / 2).toFixed(1)}px)`;
+    for (const { tie, ...b } of boxes) if (tie) {
+      tie.ring.style.transform = `translate(${(tie.x - 13).toFixed(1)}px, ${(tie.y - 13).toFixed(1)}px)`;
+      // The twine runs from the eyelet in the tag to the ring, with a little slack.
+      const ex = b.x - b.w / 2 + 15, a = Math.atan2(b.y - tie.y, ex - tie.x), rx = tie.x + Math.cos(a) * 13, ry = tie.y + Math.sin(a) * 13;
+      const d = `M${ex.toFixed(1)} ${b.y.toFixed(1)}Q${((ex + rx) / 2).toFixed(1)} ${((b.y + ry) / 2 + 9).toFixed(1)} ${rx.toFixed(1)} ${ry.toFixed(1)}`;
+      for (const path of tie.paths) path.setAttribute('d', d);
+    }
   }
 }
