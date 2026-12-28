@@ -1,9 +1,11 @@
 {
-  // The public site: static files only, as its own Worker, built by Cloudflare from `main` like the other games
+  // The public site: static files, as its own Worker, built by Cloudflare from `main` like the other games
   // (build command `npm run build`). The name must match the Worker.
   "name": "black-death",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" },
+  // Everything is a plain file except the film, which goes through a small script so that Safari will play it.
+  "main": "worker/film.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/film/*.mp4"] },
   "routes": [{ "pattern": "blackdeath.historygamesroom.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false
