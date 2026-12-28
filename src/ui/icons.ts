@@ -1,0 +1,18 @@
+/** Small drawn symbols, used on the chart and beside every choice so meaning never rests on colour alone. */
+const P: Record<string, string> = {
+  forehead: '<path d="M10 3a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 8v8"/>', wrist: '<path d="M3 12h4l2-6 4 12 2-6h6"/>', arm: '<path d="M4 5c4 0 6 3 6 7 0 3 3 4 7 4"/><circle cx="14" cy="8" r="3.4"/><path d="M14 8h.01"/>',
+  chest: '<path d="M5 6c3-2 11-2 14 0v12c-3 2-11 2-14 0z"/><path d="M9 10h.01M14 9h.01M11 14h.01M15 14h.01M8 16h.01"/>', breath: '<path d="M4 9c4 4 4 4 8 0"/><path d="M14 8c3-2 5 1 3 3M14 13c4-1 7 2 4 4M12 17c1 2 3 3 4 2"/>', flask: '<path d="M10 3h4M11 3v6c-4 1-6 4-6 7a7 5 0 0 0 14 0c0-3-2-6-6-7V3"/><path d="M6 15h12"/>',
+  fever: '<path d="M10 3a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/>', boils: '<circle cx="9" cy="13" r="5"/><circle cx="17" cy="9" r="3"/><circle cx="17" cy="17" r="2"/><path d="M9 11v.01"/>', rash: '<path d="M6 7h.01M11 5h.01M17 7h.01M8 12h.01M14 11h.01M18 13h.01M6 17h.01M12 17h.01M16 18h.01"/>',
+  herbs: '<path d="M12 21V9M12 9c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c4 0 6-3 6-6-4 0-6 2-6 6z"/>', prayer: '<path d="M12 3v18M7 8h10"/>', bleeding: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', chicken: '<path d="M5 14c0-4 3-5 6-5 0-4 5-5 6-1l3 1-3 1c0 6-2 8-6 8-4 0-6-1-6-4z"/><path d="M10 18v3M13 18v3"/>',
+  toad: '<path d="M4 17c0-6 3-9 8-9s8 3 8 9"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="7" r="2"/><path d="M8 14c3 2 5 2 8 0M3 19h5M16 19h5"/>', lancing: '<path d="M4 20l8-8M12 12l6-8 2 2-7 7z"/>', vinegar: '<path d="M10 3h4v5l3 4v8H7v-8l3-4z"/><path d="M7 14h10"/>', apart: '<path d="M5 21V4h11v17M3 21h18"/><path d="M12 12h.01"/><path d="M19 7l-0 7"/>',
+  god: '<path d="M12 3v18M7 8h10"/>', planets: '<circle cx="12" cy="12" r="4"/><path d="M3 15c5 3 14 0 18-6"/>', air: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"/>', poison: '<path d="M8 14a6 6 0 1 1 8 0v4H8z"/><path d="M9.5 10h.01M14.5 10h.01M11 18v3M13 18v3"/>', catching: '<circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-5 10-5 10 0M12 20c0-5 10-5 10 0"/>',
+  pray: '<path d="M12 3v18M7 8h10"/>', fires: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 2 0-2-1-4 0-7z"/>', clean: '<path d="M14 3l-4 9M7 12h7l2 9H4z"/>', shut: '<path d="M6 21V4h12v17M4 21h16M14 13h.01"/>', leave: '<path d="M4 12h14M13 6l6 6-6 6"/>',
+  tick: '<path d="M5 13l5 5L20 6"/>', cross: '<path d="M6 6l12 12M18 6L6 18"/>', dash: '<path d="M5 12h14"/>', home: '<path d="M15 5l-7 7 7 7"/>', book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>', bell: '<path d="M6 17c2-2 1-5 2-8a4 4 0 0 1 8 0c1 3 0 6 2 8zM10 20h4"/>',
+  bubonic: '<circle cx="9" cy="13" r="5"/><circle cx="17" cy="9" r="3"/>', pneumonic: '<path d="M12 4v7M12 11c-1-3-7-1-7 7 0 3 6 2 6-1zM12 11c1-3 7-1 7 7 0 3-6 2-6-1z"/>', cold: '<path d="M10 4c0 5-4 7-4 10h7"/><path d="M12 17c0 0-2 2-2 3a2 2 0 0 0 4 0c0-1-2-3-2-3z"/>',
+};
+export function icon(name: string, size = 26): SVGSVGElement {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'icon' })) s.setAttribute(k, String(v));
+  s.innerHTML = P[name] ?? '';
+  return s;
+}

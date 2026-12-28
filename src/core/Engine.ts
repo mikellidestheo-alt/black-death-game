@@ -7,7 +7,9 @@ import type { Quality } from './settings';
 export class Engine {
   readonly renderer: WebGLRenderer;
   readonly scene = new Scene();
-  readonly camera = new PerspectiveCamera(42, 1, 0.03, 60);
+  /** Speeds up time for the play tests only. */
+  pace = 1;
+  readonly camera = new PerspectiveCamera(42, 1, 0.05, 170);
   readonly gfx: Graphics;
   level: Level;
   fps = 60;
@@ -42,7 +44,7 @@ export class Engine {
       const r = this.renderer.info.render;
       this.last = { triangles: r.triangles, calls: r.calls };
       this.renderer.info.reset();
-      for (const fn of this.onFrame) fn(dt);
+      for (let i = 0; i < this.pace; i++) for (const fn of this.onFrame) fn(dt);
       this.gfx.render(dt);
       if (this.quality === 'auto' && !this.shot) {
         const next = this.dog.frame(real, this.level);
@@ -72,6 +74,8 @@ export class Engine {
     this.camera.aspect = w / h;
     // Tall screens see less to the sides, so widen the view.
     this.camera.fov = w < h ? 58 : 42;
+    // The words sit along the bottom, so the picture is moved up a little to clear them.
+    this.camera.setViewOffset(w, h, 0, h * (w < h ? 0.11 : 0.07), w, h);
     this.camera.updateProjectionMatrix();
     this.gfx.setSize(w, h, pr);
   }

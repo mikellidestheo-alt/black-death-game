@@ -6,13 +6,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Mood } from '../core/Graphics';
 import { earth, oak, plaster, type Surface } from './textures';
 
-export type TimeOfDay = 'day' | 'night';
+type RoomTime = 'day' | 'night';
 
 /** Room size in metres. The flea test and the sickroom share this shell. */
 export const ROOM = { width: 5.2, depth: 4.4, height: 2.5 } as const;
 const WINDOW = { x: 0.7, y: 1.5, w: 0.75, h: 0.75 };
 
-const LIGHT: Record<TimeOfDay, {
+const LIGHT: Record<RoomTime, {
   sky: string; ground: string; fill: number; sun: string; sunPower: number; key: string; keyPower: number; candle: number; shaft: string; shaftPower: number; window: string; back: string; mood: Mood;
 }> = {
   day: {
@@ -39,7 +39,7 @@ function worldUV(g: BoxGeometry | PlaneGeometry, su: number, sv: number): void {
 export class Room {
   readonly group = new Group();
   private readonly hemi = new HemisphereLight();
-  private readonly sun = new DirectionalLight();
+  readonly sun = new DirectionalLight();
   private readonly key = new DirectionalLight();
   private readonly candle = new PointLight('#ffae5e', 1, 9, 1.8);
   private readonly shaft: ShaderMaterial;
@@ -58,6 +58,7 @@ export class Room {
     const add = (g: BoxGeometry | PlaneGeometry | CylinderGeometry, m: MeshStandardMaterial, x: number, y: number, z: number): Mesh => {
       const mesh = new Mesh(g, m);
       mesh.position.set(x, y, z);
+      mesh.receiveShadow = true;
       this.group.add(mesh);
       return mesh;
     };
@@ -146,7 +147,7 @@ export class Room {
     this.sun.position.set(1.5, 3.1, -3.4);
     this.key.position.set(-2.4, 2.6, 3.2);
     this.merge(wood);
-    this.group.add(this.flame, this.candle, this.hemi, this.sun, this.key, this.key.target);
+    this.group.add(this.flame, this.candle, this.hemi, this.sun, this.sun.target, this.key, this.key.target);
     scene.add(this.group);
     scene.fog = new Fog('#000000', 7, 15);
   }
@@ -158,6 +159,7 @@ export class Room {
     this.group.remove(...parts);
     const timber = new Mesh(joined, material);
     timber.name = 'timber';
+    timber.castShadow = timber.receiveShadow = true;
     this.group.add(timber);
   }
 
@@ -173,7 +175,7 @@ export class Room {
     return new Mesh(g, this.shaft);
   }
 
-  setTime(t: TimeOfDay): Mood {
+  setTime(t: RoomTime): Mood {
     const l = LIGHT[t];
     this.hemi.color.set(l.sky); this.hemi.groundColor.set(l.ground); this.hemi.intensity = l.fill;
     this.sun.color.set(l.sun); this.sun.intensity = l.sunPower;
@@ -185,13 +187,6 @@ export class Room {
     this.scene.background = new Color(l.back);
     (this.scene.fog as Fog).color.set(l.back);
     return l.mood;
-  }
-
-  /** The front light only shapes faces; the window and candle make the shadows. */
-  afterPrepare(): void {
-    this.key.castShadow = false;
-    const timber = this.group.getObjectByName('timber');
-    if (timber) timber.castShadow = true;
   }
 
   update(dt: number): void {

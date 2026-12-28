@@ -2,6 +2,7 @@ import {
   AnimationMixer, Color, Group, LoopOnce, Mesh, MeshStandardMaterial, Quaternion, Vector3, type AnimationAction, type Object3D, type WebGLRenderer,
 } from 'three';
 import { loadModel } from '../core/assets';
+import { LOOK } from './look';
 
 export const FACES = ['neutral', 'smug', 'delight', 'bored', 'fear', 'disgust'] as const;
 export type Face = (typeof FACES)[number];
@@ -30,10 +31,6 @@ export function addRim(m: MeshStandardMaterial, color: Color, power: { value: nu
 
 export class Flea {
   readonly root = new Group();
-  readonly rimColor = new Color('#9fe8e0');
-  readonly rimPower = { value: 0.5 };
-  /** A little light from the player's side, so his face always reads. */
-  readonly fill = { value: new Color('#000000') };
   private readonly eyes: { bone: Object3D; rest: Quaternion }[] = [];
   private gaze = 0;
   private gazeTo = 0;
@@ -63,7 +60,7 @@ export class Flea {
       o.frustumCulled = false;
       this.meshes.push(o);
       this.triangles += (o.geometry.index?.count ?? o.geometry.getAttribute('position').count) / 3;
-      if (o.material instanceof MeshStandardMaterial) addRim(o.material, this.rimColor, this.rimPower, this.fill);
+      if (o.material instanceof MeshStandardMaterial) addRim(o.material, LOOK.rim, LOOK.rimPower, LOOK.fill);
     });
     for (const n of ['eyeL', 'eyeR']) {
       const bone = gltf.scene.getObjectByName(n);

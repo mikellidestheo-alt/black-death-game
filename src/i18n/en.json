@@ -1,28 +1,759 @@
 {
-  "title": "Black Death: Blame the Flea",
-  "intro": "A free 3D history game set in a Dorset village, 1348 to 1350. By day you are a villager. By night you are the flea.",
-  "loading": "Waking the flea…",
-  "loadError": "Something did not load. Check your connection, then reload the page.",
-  "noWebgl": "This game needs 3D graphics, and this browser has them turned off. Try the latest Safari or Chrome.",
-  "test": {
-    "hint": "Drag back from anywhere, then let go to hop.",
-    "hintKeys": "Keyboard: left and right arrows turn, hold Space, let go to hop.",
-    "day": "Day",
-    "night": "Night",
-    "faces": "Next face",
-    "face": { "neutral": "Unimpressed", "smug": "Smug", "delight": "Delighted", "bored": "Bored", "fear": "Frightened", "disgust": "Suspicious" }
+ "title": "Black Death: Blame the Flea",
+ "intro": "A free 3D history game set in a Dorset village, 1348 to 1350. By day you are a villager. By night you are the flea.",
+ "loading": "Waking the flea…",
+ "loadError": "Something did not load. Check your connection, then reload the page.",
+ "noWebgl": "This game needs 3D graphics, and this browser has them turned off. Try the latest Safari or Chrome.",
+ "ui": {
+  "start": "Start the story",
+  "carryOn": "Carry on",
+  "chapters": "Chapters",
+  "credits": "Credits",
+  "back": "Back",
+  "next": "Next",
+  "home": "Leave the chapter",
+  "again": "Play again",
+  "locked": "Finish the chapter before this one first.",
+  "done": "Finished",
+  "chapter": "Chapter",
+  "close": "Close",
+  "reset": "Start again from the beginning",
+  "resetSure": "This clears your progress on this device. Start again?",
+  "yes": "Yes, start again",
+  "no": "No, keep it",
+  "leaveSure": "Leave this chapter? You will start it again next time.",
+  "leave": "Leave",
+  "stay": "Stay",
+  "right": "Yes",
+  "wrong": "Not quite",
+  "historyCard": "Real history",
+  "you": "You",
+  "flea": "The flea",
+  "of": "of",
+  "nextChapter": "Next chapter",
+  "toTitle": "Back to the title",
+  "turn": "This game is easier to see with your phone turned sideways.",
+  "goal": "Now",
+  "dark": "Night falls.",
+  "continue": "Continue",
+  "chosen": "Chosen",
+  "candlesNext": "Carry on",
+  "truthsNow": "Truths worked out",
+  "story": "The story so far",
+  "openChart": "Signs found",
+  "menu": "Menu"
+ },
+ "chapters": [
+  {
+   "name": "The Ship",
+   "when": "1347 to June 1348",
+   "role": "You are the flea."
   },
-  "settings": {
-    "open": "Settings",
-    "close": "Close",
-    "music": "Music",
-    "sounds": "Sounds",
-    "textSize": "Larger text",
-    "reducedMotion": "Reduced motion",
-    "lessGross": "Less gross",
-    "lessGrossHelp": "Hides boils and rash and uses drawn symbols instead.",
-    "graphics": "Graphics",
-    "graphicsOptions": { "auto": "Automatic", "low": "Low", "medium": "Medium", "high": "High" }
+  {
+   "name": "Market Day",
+   "when": "Autumn 1348",
+   "role": "You are Wat, the gravedigger's apprentice."
   },
-  "models": { "title": "Model viewer", "animation": "Animation", "face": "Face", "triangles": "triangles", "none": "None", "missing": "This model has not been exported yet." }
+  {
+   "name": "The Doctor's Visit",
+   "when": "Late autumn 1348",
+   "role": "You are the physician."
+  },
+  {
+   "name": "Who's to Blame?",
+   "when": "Winter 1348",
+   "role": "You are Wat again."
+  },
+  {
+   "name": "The Pit",
+   "when": "Early 1349",
+   "role": "You are Wat. There is work to do."
+  },
+  {
+   "name": "The Empty Field",
+   "when": "Harvest, 1350",
+   "role": "You are Wat, and you are still here."
+  }
+ ],
+ "people": {
+  "flea": "The flea",
+  "you": "You",
+  "physician": "The physician",
+  "wisewoman": "Maud, the wise woman",
+  "hob": "Hob, a ploughman",
+  "agnes": "Agnes",
+  "walter": "Walter",
+  "priest": "Father Simon",
+  "lord": "Sir Ranulf",
+  "sailor": "The sailor",
+  "baker": "Tom the baker",
+  "shepherd": "Piers the shepherd",
+  "alewife": "Joan, who sells ale",
+  "smith": "Adam the smith",
+  "clothseller": "Alice, who sells cloth",
+  "oldman": "Old Rafe",
+  "dog": "The dog",
+  "impostor": "A stranger in a beak",
+  "gravedigger": "The gravedigger",
+  "reaper": "Will, your neighbour",
+  "clerk": "The king's messenger",
+  "apprentice": "Wat"
+ },
+ "villagers": {
+  "hob": "Hob",
+  "agnes": "Agnes",
+  "walter": "Walter",
+  "maud": "Maud",
+  "simon": "Father Simon",
+  "tom": "Tom",
+  "joan": "Joan",
+  "alice": "Alice",
+  "adam": "Adam",
+  "piers": "Piers",
+  "rafe": "Old Rafe",
+  "edith": "Edith",
+  "emma": "Emma",
+  "will": "Will",
+  "cecily": "Cecily",
+  "roger": "Roger",
+  "isabel": "Isabel",
+  "gilbert": "Gilbert",
+  "matilda": "Matilda",
+  "stephen": "Stephen",
+  "lettice": "Lettice",
+  "hugh": "Hugh",
+  "margery": "Margery",
+  "ralph": "Ralph",
+  "beatrice": "Beatrice",
+  "geoffrey": "Geoffrey",
+  "christina": "Christina",
+  "nicholas": "Nicholas",
+  "sybil": "Sybil",
+  "robert": "Robert"
+ },
+ "stops": {
+  "steppe": {
+   "name": "The Black Sea",
+   "date": "By 1346",
+   "line": "The sickness has already followed the trade routes of Asia. Now it is at the ports."
+  },
+  "sicily": {
+   "name": "Messina, Sicily",
+   "date": "Autumn 1347",
+   "line": "Ships carry cloth, grain, rats and me. Nobody writes me on the list."
+  },
+  "marseille": {
+   "name": "Marseille",
+   "date": "By the end of 1347",
+   "line": "A sailor scratches. A port falls sick. The ships keep sailing."
+  },
+  "gascony": {
+   "name": "Gascony",
+   "date": "1348",
+   "line": "Gascony sells wine to England. This time England gets something extra."
+  },
+  "dorset": {
+   "name": "Melcombe, Dorset",
+   "date": "June 1348",
+   "line": "Now called Weymouth. A small port, a sailor and a very hungry flea."
+  }
+ },
+ "ship": {
+  "hint": "Drag back from anywhere, then let go to hop. Or tap a label.",
+  "hintKeys": "Keys: left and right arrows turn, hold Space, let go to hop.",
+  "hello": "That's me. A real flea is smaller than a grain of rice, but I wanted you to see my face.",
+  "goals": {
+   "steppe": "Hop onto the cloth",
+   "sicily": "Hop onto the rat",
+   "marseille": "Hop onto the sailor",
+   "gascony": "The rat has gone cold. Hop back onto the sailor",
+   "dorset": "Hop into the bale that is going ashore"
+  },
+  "labels": {
+   "bale": "Bale of cloth",
+   "rat": "Sleeping rat",
+   "sailor": "Sailor",
+   "shore": "Bale for Dorset"
+  },
+  "landed": {
+   "steppe": "Soft, warm and going west. Perfect.",
+   "sicily": "Breakfast. Rats and I go back a long way.",
+   "marseille": "People taste different. Now watch out for his hand!",
+   "gascony": "When a rat dies, its fleas need a new home. You will do.",
+   "dorset": "Cloth, thread, one flea. Someone in your village is going to unpack me."
+  },
+  "scratch": "He's going to scratch. Hop away!",
+  "dodged": "Missed me!",
+  "hit": "Ow. Flicked across a ship by a thumb. Try again.",
+  "dodgeCount": "Scratches dodged",
+  "question": "So how did the plague reach England?",
+  "answers": {
+   "trade": "With goods, animals and people on trade routes",
+   "wind": "The wind blew it across the sea",
+   "army": "An enemy army brought it on purpose"
+  },
+  "after": {
+   "trade": "Exactly. Nobody planned it. The same ships that brought good things brought me.",
+   "wind": "Many people thought so. But look at the map: it stopped at port after port, just as ships do.",
+   "army": "No army needed. Look at the map: port after port, along the ways that traders used."
+  },
+  "card": {
+   "title": "Was it really the flea?",
+   "text": "Historians still argue. Plague is caused by a germ that fleas can carry. Rat fleas have long had the blame. One modelling study in 2018 found that human fleas and lice fitted seven of nine outbreaks best, and other historians disagree."
+  },
+  "ride": {
+   "left": "Left shoulder",
+   "right": "Right shoulder",
+   "hood": "Hood"
+  },
+  "mapNext": "Sail on"
+ },
+ "map": {
+  "title": "The way to Dorset",
+  "alt": "Map of Europe showing the route so far"
+ },
+ "market": {
+  "day": "Market day. Your master, the gravedigger, has sent you on four errands.",
+  "todo": "Errands",
+  "prompt": "Choose who to visit",
+  "errands": {
+   "baker": "Buy bread",
+   "shepherd": "Shake hands on a bargain",
+   "alewife": "Share a cup of ale",
+   "dog": "Stroke the dog"
+  },
+  "lines": {
+   "baker": "One loaf, still warm. Mind the straw, the rats have been busy.",
+   "shepherd": "A fair price for the wool. Shake on it, Wat!",
+   "alewife": "One cup, and we all drink from it. That's friendship.",
+   "dog": "He scratches. He leans on you. He scratches again.",
+   "over": "Bread, wool, ale and one happy dog. Nothing went wrong today. Did it?"
+  },
+  "night": "Your day looked fine. Now look at it my way.",
+  "sight": "Flea sight. Every line joins two people who met. The bells show when.",
+  "key": "The key",
+  "hopLine": "Moving dots: a flea hopped across",
+  "touchLine": "Thin plain line: they only touched",
+  "bell": "bell",
+  "find": "You are itching. Follow the moving dots backwards. Who gave you the flea?",
+  "find2": "And who gave it to {name}?",
+  "right": {
+   "dog": "The dog leaned on you, and one flea moved house.",
+   "smith": "The dog sleeps by the smith's warm forge.",
+   "shepherd": "The smith and the shepherd sat close on one bench.",
+   "clothseller": "And there she is. Alice unpacked a bale from Melcombe. I was in it."
+  },
+  "wrong": {
+   "touch": "They touched, but nothing hopped. Look for moving dots.",
+   "later": "Those dots go the other way. Look for an earlier bell.",
+   "none": "Those two never met today. Follow the lines."
+  },
+  "question": "Alice was not dirty or wicked. So why did it spread so fast here?",
+  "answers": {
+   "close": "People and animals lived close together, with rats and fleas all round",
+   "hands": "Because people shook hands",
+   "bad": "Because someone had done wrong"
+  },
+  "after": {
+   "close": "Yes. Straw floors, shared beds, warm animals and no idea that I mattered.",
+   "hands": "You shook hands with Piers and nothing hopped. Being close, day after day, was the danger.",
+   "bad": "They were frightened enough to think so. But I bite anyone."
+  },
+  "card": {
+   "title": "Nobody could see it",
+   "text": "No one in 1348 knew about germs. The first people to see tiny living things through a lens lived more than 300 years later. The plague germ itself was found in 1894."
+  }
+ },
+ "visit": {
+  "summons": "Sir Ranulf's house has fallen sick, so he has paid for a physician. He also orders you to visit a village family.",
+  "summonsLord": "See the ploughman's family too, physician. I need them on my land, not in it.",
+  "fee": "Take the fee",
+  "feeLine": "Silver first. Medicine after. That is how it is done.",
+  "herbs": "Hold herbs to your nose",
+  "herbsLine": "If bad air carries sickness, sweet air must keep it out.",
+  "maud": "He needs broth, rest and a clean blanket, not a man with a fur collar.",
+  "maud2": "I've sat with him since Sunday. Where were you?",
+  "examine": "Look for the signs. Tap each place",
+  "chart": "Signs found",
+  "patients": {
+   "hob": "Patient 1: Hob",
+   "agnes": "Patient 2: Agnes",
+   "walter": "Patient 3: Walter"
+  },
+  "order": "Now put Hob's signs in order. Which came first?",
+  "order2": "What came next?",
+  "orderRight": "Fever and aches, then boils, then the rash. That is the order.",
+  "orderWrong": "Ask Maud. She saw it start.",
+  "orderHint": "He was hot and aching on Sunday. The lumps came after. The spots came last of all.",
+  "diagnose": "What is wrong with {name}?",
+  "agnes": "The next house. Agnes has been coughing since yesterday.",
+  "walter": "One more. Walter is sure that he is dying.",
+  "dxRight": {
+   "hob": "Bubonic plague. The boils give it away.",
+   "agnes": "Pneumonic plague. It is in her lungs, and it spreads through coughs.",
+   "walter": "A bad cold. Go home, Walter. Blow your nose."
+  },
+  "dxWrong": {
+   "hob": "Look at the chart again. He has boils.",
+   "agnes": "Look again. There are no boils, but she is coughing blood.",
+   "walter": "Look again. No fever, no boils and a very runny nose."
+  },
+  "cause": "Hob's family ask you why this has happened. What do you say?",
+  "causeLine": "Then that is what we must treat.",
+  "knock": "Knock, knock.",
+  "impostorLine": "Make way! I am the famous plague doctor. I shall take over.",
+  "impostorAsk": "Something is wrong with this visitor. How do you know that he is a fake?",
+  "impostorAnswers": {
+   "beak": "Nobody will wear that costume for about 300 years",
+   "herbs": "Real doctors never used herbs",
+   "young": "He is too short to be a doctor"
+  },
+  "impostorWrong": {
+   "herbs": "You are holding herbs yourself. Look at what he is wearing.",
+   "young": "Doctors come in all sizes. Look at what he is wearing."
+  },
+  "impostorFlea": "Nice beak. You're three hundred years early.",
+  "beakCard": {
+   "title": "The beaked doctor",
+   "text": "The beaked costume belongs to the 1600s, in France and Italy. It is often credited to Charles de Lorme, doctor to French kings. No doctor in 1348 is known to have worn one."
+  },
+  "tray": "Choose three cures for Hob",
+  "trayGo": "Use these three",
+  "picked": "chosen",
+  "treat": "It is done. You wash your hands of it. Well, you don't wash your hands. Nobody told you to.",
+  "night": "Night. He's asleep, so let's see what you really did. Follow me.",
+  "nightTap": "Tap each cure to hear the truth",
+  "fitYes": "This fits the cause you chose.",
+  "fitNo": "This does not fit the cause you chose.",
+  "helpWords": {
+   "-1": "Made things worse",
+   "0": "Made no difference",
+   "1": "Helped"
+  },
+  "marksTitle": "Two different marks",
+  "mark1": "Would a doctor in 1348 agree?",
+  "mark2": "Did it help?",
+  "outOf": "{n} out of 3",
+  "helped": {
+   "worse": "No. It made him weaker.",
+   "none": "No. It changed nothing.",
+   "some": "A little."
+  },
+  "marksWhy": "A good first mark and a poor second mark is normal. These people were not stupid. They were frightened, and they reasoned carefully from ideas that were wrong.",
+  "physicianCard": {
+   "title": "Who did villagers go to?",
+   "text": "A trained physician was rare and cost a lot. Most villagers who fell ill were cared for at home, or went to a wise woman, a priest or a barber."
+  },
+  "toadCard": {
+   "title": "About that toad",
+   "text": "The dried toad cure is linked to Paracelsus, who lived in the 1500s, so it may be later than 1348. The live chicken is older. It came from medical books, and may have been written about more than it was tried."
+  }
+ },
+ "places": {
+  "forehead": "Forehead",
+  "wrist": "Wrist",
+  "arm": "Under the arm",
+  "chest": "Skin",
+  "breath": "Mouth",
+  "flask": "Urine flask"
+ },
+ "findings": {
+  "hob": {
+   "forehead": "Burning hot",
+   "wrist": "Fast pulse, aching all over",
+   "arm": "A boil as big as an egg",
+   "chest": "A red and black rash",
+   "breath": "Foul breath",
+   "flask": "Dark and cloudy. A doctor in 1348 trusted this. It proves little."
+  },
+  "agnes": {
+   "forehead": "Burning hot",
+   "arm": "No boils",
+   "breath": "Coughing, foul breath and a spotted cloth"
+  },
+  "walter": {
+   "forehead": "Not hot at all",
+   "arm": "No boils",
+   "breath": "Sneezing and a very runny nose"
+  }
+ },
+ "stages": {
+  "fever": "Fever and aches",
+  "boils": "Boils",
+  "rash": "Red and black rash"
+ },
+ "illnesses": {
+  "bubonic": {
+   "name": "Bubonic plague",
+   "signs": "Fever, then boils in the armpit, groin or neck"
+  },
+  "pneumonic": {
+   "name": "Pneumonic plague",
+   "signs": "Fever and coughing blood, with no boils"
+  },
+  "cold": {
+   "name": "A bad cold",
+   "signs": "Runny nose, no fever, no boils"
+  }
+ },
+ "causes": {
+  "god": {
+   "name": "God's anger",
+   "note": "It is a punishment for sin"
+  },
+  "planets": {
+   "name": "The planets",
+   "note": "Three planets met and spoiled the air"
+  },
+  "air": {
+   "name": "Bad air",
+   "note": "Foul smells carry sickness"
+  },
+  "poison": {
+   "name": "Poison in the body",
+   "note": "It must be drawn out"
+  },
+  "catching": {
+   "name": "Catching it from others",
+   "note": "It passes from the sick to the healthy"
+  }
+ },
+ "cures": {
+  "herbs": {
+   "name": "Fires and sweet herbs",
+   "verdict": "Smells lovely. I'm still here."
+  },
+  "prayer": {
+   "name": "Prayer",
+   "verdict": "Kind, but I can't hear you."
+  },
+  "bleeding": {
+   "name": "Bloodletting",
+   "verdict": "You've made him weaker. Thank you!"
+  },
+  "chicken": {
+   "name": "Live chicken on the boil",
+   "verdict": "A new animal to live on!"
+  },
+  "toad": {
+   "name": "Dried toad on the boil",
+   "verdict": "The toad did nothing. Poor toad."
+  },
+  "lancing": {
+   "name": "Lancing the boil",
+   "verdict": "Painful, messy and risky."
+  },
+  "vinegar": {
+   "name": "Vinegar and mercury",
+   "verdict": "Mercury is a poison."
+  },
+  "apart": {
+   "name": "Keep everyone away",
+   "verdict": "Now that one worries me."
+  }
+ },
+ "blame": {
+  "open": "The whole village is in the church. Everyone knows whose fault it is. Nobody agrees.",
+  "prompt": "Hear all four voices",
+  "card": "Who is speaking?",
+  "who": "Who",
+  "when": "When",
+  "why": "Why they might think so",
+  "ask": "A historian finds this source. What is it most useful for?",
+  "useRight": "Good. That is what this source can really tell us.",
+  "useWrong": "It can't tell us that. A source can be wrong about the plague and still be useful. {best}",
+  "bestIs": "Best use: {use}",
+  "choose": "The village will do two things. You choose",
+  "go": "Do these two",
+  "jewsCard": {
+   "title": "Blaming neighbours",
+   "text": "In parts of Europe, Christians falsely accused Jewish people of poisoning wells. It was a lie, and whole communities were murdered because of it. Pope Clement VI said the charge was false. England had already forced its Jewish people to leave in 1290."
+  },
+  "flagCard": {
+   "title": "The flagellants",
+   "text": "Some people marched from town to town, whipping themselves to show God that they were sorry. A group from Flanders came to London in 1349. The Pope banned the marches that October. Crowds may have helped the plague to travel."
+  },
+  "catsCard": {
+   "title": "Cats and dogs",
+   "text": "In later plagues, such as London in 1563 and 1665, orders were given to kill cats and dogs. People thought that they spread it. The fleas were the real problem."
+  },
+  "night": "Night again. Let's see how your two ideas went.",
+  "nightNext": "And the other one",
+  "end": "Four ideas, two plans, and I'm still not on the list. Although one of you is getting warm."
+ },
+ "voices": {
+  "god": {
+   "says": "We have sinned, and this is our punishment. Pray, confess and march!",
+   "who": "Robert Hathbrand, head of the monks at Canterbury",
+   "when": "28 September 1348",
+   "why": "He taught that God used disasters to make people turn from sin. He asked for prayers and processions every week.",
+   "uses": {
+    "a": "Finding out what the disease really was",
+    "b": "Finding out what the Church told people to do",
+    "c": "Counting how many people died"
+   }
+  },
+  "planets": {
+   "says": "Saturn, Jupiter and Mars met in 1345. They spoiled the very air.",
+   "who": "Teachers of medicine at the University of Paris",
+   "when": "October 1348",
+   "why": "Learned doctors were taught that the planets affected the body. The king of France had asked them for an answer.",
+   "uses": {
+    "a": "Finding out what learned doctors were taught",
+    "b": "Finding out what the disease really was",
+    "c": "Finding out what every villager thought"
+   }
+  },
+  "air": {
+   "says": "It's the stink! Foul air gets into you. Burn something sweet.",
+   "who": "People all over Europe, not one single writer",
+   "when": "Long before 1348 and long after",
+   "why": "Sickness and bad smells often came together. Dung, rubbish and the dead all smelled, so it seemed to make sense.",
+   "uses": {
+    "a": "Proving that smells cause disease",
+    "b": "Finding out exactly where the plague began",
+    "c": "Explaining why people lit fires and carried herbs"
+   }
+  },
+  "catching": {
+   "says": "Those who sit with the sick fall sick. It passes between us.",
+   "who": "A French chronicle linked to Jean de Venette, a friar in Paris",
+   "when": "Written in the years after 1348",
+   "why": "The writer lived through it, and noticed that healthy people who visited the sick rarely escaped.",
+   "uses": {
+    "a": "Finding out that fleas carried it",
+    "b": "Finding out what someone living then noticed",
+    "c": "Finding out what the Pope believed"
+   }
+  }
+ },
+ "actions": {
+  "pray": {
+   "name": "Pray and march together",
+   "night": "Everyone together, shoulder to shoulder. It gave them comfort. It gave me a choice of dinners."
+  },
+  "fires": {
+   "name": "Light fires against bad air",
+   "night": "Warm and smoky. I sat just out of the smoke and waited."
+  },
+  "clean": {
+   "name": "Clean the street",
+   "night": "Less rubbish, fewer rats, fewer of us. They did it for the smell, but it hurt me all the same."
+  },
+  "shut": {
+   "name": "Shut the doors on the sick",
+   "night": "Lonely, and hard on the families. But I couldn't reach the next house so easily."
+  },
+  "leave": {
+   "name": "Run away to the next village",
+   "night": "They packed blankets, clothes and me. The next village had never met me before."
+  }
+ },
+ "pit": {
+  "open": "Early in 1349. The churchyard is full. You and your master dig in the field beside it.",
+  "master": "We bury them properly, Wat. Every one. That is all we can do for them now.",
+  "hold": "Hold to dig",
+  "stop": "Deep enough. Bury them",
+  "depth": "Depth",
+  "feet": "feet",
+  "graveOf": "Grave {n} of 3",
+  "light": "Daylight left",
+  "aim": "Six feet is deep. Two feet is quick. It will be dark soon.",
+  "names": "Rest in peace, {names}.",
+  "cart": [
+   "The cart comes. One wrapped body.",
+   "The cart comes again before you have rested.",
+   "Again the cart. Your master takes off his hat."
+  ],
+  "dark": "It is too dark to dig. The last grave must stay as it is.",
+  "gloves": {
+   "title": "The gravedigger's job",
+   "text": "The people who buried the dead had no gloves and no idea of the danger. Touching the sick, their clothes and their blankets could bring plague fleas with it. They did the work all the same."
+  },
+  "morningBad": "Morning. The earth has been moved in the night. There are paw prints round the shallow grave.",
+  "morningGood": "Morning. The graves are as you left them.",
+  "question": "Why does the depth of a grave matter?",
+  "answers": {
+   "animals": "Animals dig up shallow graves",
+   "ghosts": "Deep graves keep ghosts in",
+   "law": "The king measured every grave"
+  },
+  "after": {
+   "right": "Yes. You fill it in again, and you say the prayer again.",
+   "wrong": "Look at the paw prints. A shallow grave does not stay closed."
+  },
+  "end": "I have nothing to say tonight.",
+  "careCard": {
+   "title": "Buried with care",
+   "text": "Films often show bodies thrown into heaps. Digs at East Smithfield in London and at Thornton Abbey in Lincolnshire found many plague burials laid in neat rows. Even then, people tried to look after their dead."
+  }
+ },
+ "field": {
+  "open": "Harvest, 1350. The corn is ripe. Last time there were twenty of you in this field. Today there are two.",
+  "will": "You take that side, I'll take this. We can't do it all, Wat.",
+  "hold": "Tap a strip of corn to cut it",
+  "cut": "Cut",
+  "left": "Strips brought in",
+  "rain": "Rain",
+  "sky": "Time before the rain",
+  "after": "The rain comes. You saved {n} strips out of 12. The rest will rot where it stands.",
+  "fleaHarvest": "Fields full of food, and nobody left to cut it. That wasn't in anyone's plan.",
+  "lordAsks": "You two! Cut the rest of my corn. Two pence a day, as always.",
+  "wage": "What will you ask for?",
+  "wages": {
+   "3": "3 pence a day",
+   "4": "4 pence a day",
+   "6": "6 pence a day"
+  },
+  "reason": "Give him a reason",
+  "reasons": {
+   "few": "There is nobody else left to ask",
+   "neighbour": "The next lord pays more",
+   "brave": "I worked through the plague"
+  },
+  "lordSays": {
+   "yes": "Robbery! But the corn is rotting. {n} pence it is.",
+   "less": "Too much! {n} pence, and not a penny more."
+  },
+  "lordWhy": {
+   "few": "The best reason there is. He needs you, and he knows it.",
+   "neighbour": "That worries him. Workers really did move to where the pay was better.",
+   "brave": "True, but he only cares about his corn."
+  },
+  "power": "Two years ago he would have laughed at you. Now he pays. That is new.",
+  "law": "By order of King Edward: wages must go back to what they were before the plague.",
+  "lawLine": "Back to two pence. After all that.",
+  "lawCard": {
+   "title": "The king's law",
+   "text": "In 1349 the king ordered workers to take the wages of 1346. Parliament made it law in 1351, and set reapers at two or three pence a day. Many workers were paid more anyway. Anger about this was one of several causes of the Peasants' Revolt in 1381."
+  },
+  "sort": "Which came quickly, and which came much later?",
+  "short": "Short term",
+  "long": "Long term",
+  "sortRight": "Yes. {why}",
+  "sortWrong": "No. {why}",
+  "wallOpen": "You go into the church with a candle and a nail. Leave a line for whoever comes next.",
+  "wallPrompt": [
+   "Choose how it begins",
+   "Choose the middle",
+   "Choose how it ends"
+  ],
+  "wallWords": [
+   [
+    "We who are left",
+    "In the year 1350",
+    "Remember us"
+   ],
+   [
+    "were few and afraid",
+    "buried our friends",
+    "worked the empty fields"
+   ],
+   [
+    "but we are still here",
+    "and no one knew why",
+    "and we did what we could"
+   ]
+  ],
+  "wallDone": "Someone will read that one day. I hope they can spell.",
+  "wallCard": {
+   "title": "The writing at Ashwell",
+   "text": "This really happened. On the tower wall of St Mary's Church in Ashwell, Hertfordshire, someone scratched words in Latin about the plague of 1350 and the few people left alive. You can still see them today."
+  }
+ },
+ "consequences": {
+  "harvest": {
+   "name": "Corn rotted in the fields",
+   "why": "It happened at once, because there were too few workers."
+  },
+  "empty": {
+   "name": "Houses stood empty",
+   "why": "It happened at once, because so many had died or left."
+  },
+  "wages": {
+   "name": "Workers asked for more pay",
+   "why": "It began straight away, because workers were suddenly hard to find."
+  },
+  "law": {
+   "name": "The king tried to stop wages rising",
+   "why": "The first order came in June 1349, while the plague was still spreading."
+  },
+  "revolt": {
+   "name": "The Peasants' Revolt",
+   "why": "It came in 1381, more than thirty years later."
+  },
+  "serfdom": {
+   "name": "Serfdom slowly faded away",
+   "why": "It took well over a hundred years for villagers to stop being tied to a lord's land."
+  }
+ },
+ "candles": {
+  "title": "Thirty candles",
+  "explain": "Each window is one villager.",
+  "none": "All thirty candles are lit. For now.",
+  "one": "One candle goes out: {names}.",
+  "many": "{n} candles go out: {names}.",
+  "left": "{n} still lit",
+  "alt": "{name}, candle lit",
+  "altOut": "{name}, candle out",
+  "chance": "How many would go out was never up to you."
+ },
+ "ending": {
+  "open": "It is over, for now. Look at the windows.",
+  "count": "Thirty villagers. Ten are gone. That number was fixed from the start. Your choices changed who and when, never how many.",
+  "why": "That is not unfair of the game. It is the truth about 1348. Nobody knew enough to stop it.",
+  "score": "So here is your real score: how much of the truth you worked out.",
+  "truths": "{n} of {all} truths",
+  "ranks": {
+   "low": "You have begun to see it. Play a chapter again to find more.",
+   "mid": "You see more than anyone in 1348 could.",
+   "high": "You see almost everything. Even me."
+  },
+  "howmany": {
+   "title": "How many died?",
+   "text": "Older books often say about a third of the people of Britain. Many historians now think that it was around half in England, or even more. Few people were counted, so nobody can be certain."
+  },
+  "name": {
+   "title": "What did they call it?",
+   "text": "People at the time spoke of the pestilence. The name Black Death became common in English in the 1800s, long after they were gone."
+  },
+  "bye": "Blame the flea if you like. But I never knew either."
+ },
+ "credits": {
+  "title": "Credits",
+  "made": "A game by Theo for the History Games Room. The village and its people are invented. The dates, sources and ideas are real.",
+  "lines": [
+   "Code: Three.js (MIT). Fonts: Grenze Gotisch and Alegreya Sans (SIL OFL).",
+   "Map: Natural Earth (public domain).",
+   "3D models made for this game in Blender. Sound effects made in code.",
+   "Concept pictures and music supplied by Theo."
+  ],
+  "sources": "Where the history comes from",
+  "sourcesText": "Dorset History Centre, the Fordham and Avalon source collections, St Mary's Church Ashwell, London Museum, the CDC, Antiquity, and Dean and others (2018). The full list is in the teacher notes."
+ },
+ "settings": {
+  "open": "Settings",
+  "close": "Close",
+  "music": "Music",
+  "sounds": "Sounds",
+  "textSize": "Larger text",
+  "reducedMotion": "Reduced motion",
+  "lessGross": "Less gross",
+  "lessGrossHelp": "Hides boils and rash and uses drawn symbols instead.",
+  "graphics": "Graphics",
+  "graphicsOptions": {
+   "auto": "Automatic",
+   "low": "Low",
+   "medium": "Medium",
+   "high": "High"
+  }
+ },
+ "models": {
+  "title": "Model viewer",
+  "animation": "Animation",
+  "face": "Face",
+  "triangles": "triangles",
+  "none": "None",
+  "missing": "This model has not been exported yet."
+ }
 }

@@ -1,0 +1,106 @@
+import { Object3D, Vector3 } from 'three';
+import type { Engine } from '../core/Engine';
+import type { Music, Track } from '../core/Music';
+import type { Settings } from '../core/settings';
+import type { Sounds } from '../core/Sounds';
+import { Actor, type Name } from '../scene/Actor';
+import { Beast, type BeastName } from '../scene/Beast';
+import { Flea } from '../scene/Flea';
+import { setLook, type TimeOfDay } from '../scene/look';
+import type { Place } from '../scene/Place';
+import { loadSet, type SetName } from '../scene/props';
+
+export type P3 = readonly [number, number, number];
+export interface Needs { people?: readonly Name[]; beasts?: readonly BeastName[]; sets?: readonly SetName[]; flea?: boolean }
+
+const ease = (t: number): number => t * t * (3 - 2 * t);
+
+/** The place on show, everybody in it, and the camera. */
+export class World {
+  place: Place | null = null;
+  time: TimeOfDay = 'day';
+  private readonly people = new Map<Name, Promise<Actor>>();
+  private readonly beasts = new Map<BeastName, Promise<Beast>>();
+  private readonly cast = new Map<Name, Actor>();
+  private readonly herd = new Map<BeastName, Beast>();
+  private fleaLoad: Promise<Flea> | null = null;
+  fleaNow: Flea | null = null;
+  private readonly live = new Set<{ update(dt: number): void }>();
+  private readonly extras: Object3D[] = [];
+  private readonly from = { pos: new Vector3(), look: new Vector3() };
+  private readonly to = { pos: new Vector3(0, 1.4, 5), look: new Vector3(0, 1, 0) };
+  private readonly at = { pos: new Vector3(0, 1.4, 5), look: new Vector3(0, 1, 0) };
+  private move = { t: 1, secs: 1 };
+  private clock = 0;
+  onUpdate: ((dt: number) => void) | null = null;
+
+  constructor(readonly engine: Engine, readonly settings: Settings, readonly music: Music, readonly sounds: Sounds) {
+    engine.each((dt) => this.update(dt));
+  }
+
+  /** Loads only what a chapter needs. Anything already here is kept. */
+  async load(n: Needs): Promise<void> {
+    const r = this.engine.renderer;
+    const once = <K, V>(m: Map<K, Promise<V>>, k: K, f: () => Promise<V>): Promise<V> => { let p = m.get(k); if (!p) { p = f(); p.catch(() => m.delete(k)); m.set(k, p); } return p; };
+    await Promise.all([
+      ...(n.people ?? []).map((p) => once(this.people, p, () => Actor.load(p, r)).then((a) => this.cast.set(p, a))),
+      ...(n.beasts ?? []).map((b) => once(this.beasts, b, () => Beast.load(b, r)).then((a) => this.herd.set(b, a))),
+      ...(n.sets ?? []).map((s) => loadSet(s, r)),
+      ...(n.flea ? [this.loadFlea()] : []),
+    ]);
+  }
+  private async loadFlea(): Promise<void> { this.fleaLoad ??= Flea.load(this.engine.renderer); try { this.fleaNow = await this.fleaLoad; } catch (e) { this.fleaLoad = null; throw e; } }
+
+  /** Swaps the whole scene. Lights and people from the last place go with it. */
+  go(place: Place, time: TimeOfDay): void {
+    if (this.place !== place) { this.clear(); if (this.place) this.engine.scene.remove(this.place.group); this.place = place; this.engine.scene.add(place.group); }
+    this.setTime(time);
+  }
+  setTime(t: TimeOfDay): void {
+    this.time = t;
+    setLook(t);
+    if (!this.place) return;
+    this.place.still = this.settings.reducedMotion;
+    this.engine.gfx.setMood(this.place.setTime(t, this.engine.scene));
+  }
+  private clear(): void {
+    for (const o of this.extras) this.engine.scene.remove(o);
+    this.extras.length = 0; this.live.clear(); this.onUpdate = null;
+  }
+  add(...os: Object3D[]): void { for (const o of os) { this.engine.scene.add(o); this.extras.push(o); } }
+  person(n: Name): Actor { const a = this.cast.get(n); if (!a) throw new Error(`${n} not loaded`); this.bring(a.root, a); a.still = this.settings.reducedMotion; return a; }
+  beast(n: BeastName): Beast { const b = this.herd.get(n); if (!b) throw new Error(`${n} not loaded`); this.bring(b.root, b); return b; }
+  flea(): Flea { const f = this.fleaNow; if (!f) throw new Error('flea not loaded'); this.bring(f.root, f); return f; }
+  private bring(o: Object3D, u: { update(dt: number): void }): void { if (o.parent !== this.engine.scene) { this.add(o); } o.visible = true; this.live.add(u); }
+  hide(...os: { root: Object3D }[]): void { for (const o of os) o.root.visible = false; }
+  play(t: Track): void { void this.music.play(t); }
+
+  /** Moves the camera. On tall screens it steps back so the same things stay in view. */
+  shot(pos: P3, look: P3, secs = 1.4): void {
+    this.from.pos.copy(this.at.pos); this.from.look.copy(this.at.look);
+    this.to.pos.set(...pos); this.to.look.set(...look);
+    this.move = { t: secs <= 0 ? 1 : 0, secs: Math.max(0.01, this.settings.reducedMotion ? Math.min(secs, 0.01) : secs) };
+    if (secs <= 0) { this.at.pos.copy(this.to.pos); this.at.look.copy(this.to.look); }
+  }
+  /** Where a point in the scene is on the screen, in CSS pixels. Null when it is behind the camera. */
+  onScreen(p: Vector3): { x: number; y: number } | null {
+    const v = p.clone().project(this.engine.camera), c = this.engine.renderer.domElement;
+    return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * c.clientWidth, y: (-v.y * 0.5 + 0.5) * c.clientHeight };
+  }
+
+  private update(dt: number): void {
+    this.clock += dt;
+    this.place?.update(dt);
+    for (const u of this.live) u.update(dt);
+    this.onUpdate?.(dt);
+    const m = this.move;
+    m.t = Math.min(1, m.t + dt / m.secs);
+    const k = ease(m.t), cam = this.engine.camera;
+    this.at.pos.lerpVectors(this.from.pos, this.to.pos, m.t >= 1 ? 1 : k); this.at.look.lerpVectors(this.from.look, this.to.look, m.t >= 1 ? 1 : k);
+    const wide = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
+    const back = Math.min(1.75, Math.max(1, 0.47 / wide));
+    cam.position.copy(this.at.pos).sub(this.at.look).multiplyScalar(back).add(this.at.look);
+    if (!this.settings.reducedMotion) { cam.position.x += Math.sin(this.clock * 0.31) * 0.03; cam.position.y += Math.sin(this.clock * 0.23) * 0.02; }
+    cam.lookAt(this.at.look);
+  }
+}

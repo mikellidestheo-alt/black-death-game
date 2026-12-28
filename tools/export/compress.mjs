@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-const [input, output] = process.argv.slice(2);
+const [input, output, normalSize = '2048'] = process.argv.slice(2);
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -26,7 +26,7 @@ await Promise.all(root.listTextures().map(async (t, i) => {
   const kind = normals.has(t) ? 'normal' : colours.has(t) ? 'colour' : 'data';
   const from = join(work, `${i}.png`), to = join(work, `${i}.ktx2`);
   writeFileSync(from, t.getImage());
-  await promisify(execFile)(process.execPath, [new URL('./ktx.mjs', import.meta.url).pathname, from, to, kind], { maxBuffer: 1e8 });
+  await promisify(execFile)(process.execPath, [new URL('./ktx.mjs', import.meta.url).pathname, from, to, kind, normalSize], { maxBuffer: 1e8 });
   t.setImage(new Uint8Array(readFileSync(to))).setMimeType('image/ktx2');
 }));
 rmSync(work, { recursive: true });

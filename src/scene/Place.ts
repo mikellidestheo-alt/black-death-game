@@ -1,0 +1,128 @@
+import {
+  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Points, PointsMaterial, ShaderMaterial, SphereGeometry, Vector3, type Scene,
+} from 'three';
+import type { Mood } from '../core/Graphics';
+import { skin } from './build';
+import { fitSun, type TimeOfDay } from './look';
+
+export type { TimeOfDay };
+
+export interface Light { sky: string; earth: string; fill: number; sun: string; power: number; from: [number, number, number]; key: string; keyPower: number; top: string; low: string; fog: [number, number]; stars: number; glow: number; mood: Mood }
+
+const mood = (exposure: number, shadowTint: Mood['shadowTint'], highlightTint: Mood['highlightTint'], vignette: number, bloom: number): Mood => ({ exposure, shadowTint, highlightTint, vignette, bloom });
+export const OUTDOOR: Record<TimeOfDay, Light> = {
+  day: { sky: '#cfe4e6', earth: '#7a6a48', fill: 1.35, sun: '#ffe9c2', power: 3.1, from: [-6, 9, 6], key: '#ffe2b8', keyPower: 0.5, top: '#7fa9b8', low: '#f0e3c0', fog: [18, 95], stars: 0, glow: 0.05, mood: mood(1.0, [0.95, 1, 1.05], [1.06, 1.02, 0.94], 0.2, 0.16) },
+  night: { sky: '#3f7f86', earth: '#1d2a2a', fill: 1.15, sun: '#86d6d8', power: 1.5, from: [5, 8, -3], key: '#7fb8b8', keyPower: 0.55, top: '#0b1f27', low: '#2b6468', fog: [8, 58], stars: 1, glow: 2.4, mood: mood(1.18, [0.86, 1, 1.08], [1.1, 1, 0.86], 0.32, 0.36) },
+  dusk: { sky: '#7f9296', earth: '#4a3526', fill: 1.0, sun: '#ff9f5a', power: 2.3, from: [7, 3.2, -8], key: '#a8bcc0', keyPower: 0.75, top: '#2d454d', low: '#e39a55', fog: [12, 70], stars: 0.15, glow: 0.9, mood: mood(1.08, [0.9, 0.98, 1.06], [1.1, 1, 0.88], 0.3, 0.26) },
+};
+
+/** Somewhere to stand: its own things and its own lights, with a day, dusk or night look. */
+export abstract class Place {
+  readonly group = new Group();
+  protected clock = 0;
+  still = false;
+  /** Changes the light and returns the camera's look. */
+  abstract setTime(t: TimeOfDay, scene: Scene): Mood;
+  update(dt: number): void { if (!this.still) this.clock += dt; }
+}
+
+/** Open air: sky dome, sun or moon, stars and glowing windows. */
+export abstract class Outdoor extends Place {
+  protected readonly hemi = new HemisphereLight();
+  protected readonly sun = new DirectionalLight();
+  protected readonly key = new DirectionalLight();
+  private readonly dome: Mesh<SphereGeometry, ShaderMaterial>;
+  private readonly stars: Points;
+  protected centre = new Vector3(0, 0, -1);
+  protected reach = 11;
+  protected light: Light = OUTDOOR.day;
+
+  constructor() {
+    super();
+    this.dome = new Mesh(new SphereGeometry(110, 32, 16), new ShaderMaterial({
+      side: BackSide, depthWrite: false, fog: false,
+      uniforms: { uTop: { value: new Color() }, uLow: { value: new Color() }, uSun: { value: new Vector3() }, uGlow: { value: new Color() }, uTime: { value: 0 } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 uTop; uniform vec3 uLow; uniform vec3 uSun; uniform vec3 uGlow; uniform float uTime; varying vec3 vDir;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main(){ vec3 d = normalize(vDir); float up = clamp(d.y, 0.0, 1.0); vec3 c = mix(uLow, uTop, pow(up, 0.5));
+          vec2 p = d.xz / (up + 0.22) * 1.3 + uTime * 0.004; float cl = n(p) * 0.5 + n(p * 2.1) * 0.3 + n(p * 4.3) * 0.2;
+          c = mix(c, uLow * 1.08 + 0.02, smoothstep(0.48, 0.78, cl) * 0.55 * smoothstep(0.0, 0.15, up));
+          c += uGlow * pow(max(dot(d, uSun), 0.0), 24.0) * 0.55; gl_FragColor = vec4(c, 1.0); }`,
+    }));
+    this.dome.name = 'sky';
+    const p = new Float32Array(260 * 3);
+    for (let i = 0; i < 260; i++) { const a = i * 2.399, y = 0.12 + ((i * 0.618) % 1) * 0.88, r = Math.sqrt(1 - y * y); p.set([Math.cos(a) * r * 100, y * 100, Math.sin(a) * r * 100], i * 3); }
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3));
+    this.stars = new Points(g, new PointsMaterial({ color: '#cfeeea', size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
+    this.group.add(this.dome, this.stars, this.hemi, this.sun, this.sun.target, this.key, this.key.target);
+  }
+
+  setTime(t: TimeOfDay, scene: Scene): Mood {
+    const l = (this.light = this.lights(t));
+    this.hemi.color.set(l.sky); this.hemi.groundColor.set(l.earth); this.hemi.intensity = l.fill;
+    this.sun.color.set(l.sun); this.sun.intensity = l.power;
+    fitSun(this.sun, new Vector3(...l.from), this.centre, this.reach);
+    this.key.color.set(l.key); this.key.intensity = l.keyPower; this.key.position.set(-3, 4, 9); this.key.target.position.copy(this.centre);
+    const u = this.dome.material.uniforms;
+    (u['uTop']!.value as Color).set(l.top); (u['uLow']!.value as Color).set(l.low); (u['uGlow']!.value as Color).set(l.sun); (u['uSun']!.value as Vector3).set(...l.from).normalize();
+    this.stars.visible = l.stars > 0; (this.stars.material as PointsMaterial).opacity = l.stars * 0.8;
+    skin('glow').emissiveIntensity = l.glow;
+    scene.background = new Color(l.low);
+    scene.fog = new Fog(l.low, ...l.fog);
+    return l.mood;
+  }
+  protected lights(t: TimeOfDay): Light { return OUTDOOR[t]; }
+  override update(dt: number): void { super.update(dt); this.dome.material.uniforms['uTime']!.value = this.clock; }
+}
+
+/** A flame that flickers, with or without a real light behind it. */
+export class Flame {
+  readonly group = new Group();
+  private readonly tongue: Mesh;
+  private readonly halo: Mesh;
+  readonly light: PointLight | null;
+  private t = Math.random() * 9;
+  constructor(size: number, power = 0, range = 7, color = '#ffae5e') {
+    this.tongue = new Mesh(new SphereGeometry(size, 10, 10), new MeshBasicMaterial({ color: '#ffd28a' }));
+    this.halo = new Mesh(new SphereGeometry(size * 3.6, 14, 12), new ShaderMaterial({
+      transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { c: { value: new Color(color) } },
+      vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
+      fragmentShader: 'uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float f = max(dot(normalize(n), normalize(v)), 0.0); gl_FragColor = vec4(c, pow(f, 3.5) * 0.42); }',
+    }));
+    this.group.add(this.tongue, this.halo);
+    this.light = power ? new PointLight(color, power, range, 1.7) : null;
+    if (this.light) { this.light.position.y = size * 2; this.light.userData['power'] = power; this.group.add(this.light); }
+  }
+  update(dt: number): void {
+    this.t += dt;
+    const f = 0.9 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17.3 + 1);
+    this.tongue.scale.set(0.62, 1.7 * f, 0.62);
+    if (this.light) this.light.intensity = (this.light.userData['power'] as number) * f;
+  }
+}
+
+/** Little drifting specks: sparks, dust, rain or smoke. */
+export class Specks {
+  readonly points: Points;
+  private readonly seed: Float32Array;
+  constructor(private readonly n: number, private readonly box: Vector3, private readonly drift: Vector3, color: string, size: number, opacity = 0.7, glow = false) {
+    this.seed = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) this.seed[i] = (i * 0.61803 + Math.sin(i * 12.9) * 0.5 + 1) % 1;
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3));
+    this.points = new Points(g, new PointsMaterial({ color, size, transparent: true, opacity, depthWrite: false, ...(glow ? { blending: AdditiveBlending } : {}) }));
+    this.points.frustumCulled = false;
+  }
+  update(t: number): void {
+    const p = this.points.geometry.getAttribute('position') as BufferAttribute, s = this.seed, b = this.box, d = this.drift;
+    const w = (v: number): number => ((v % 1) + 1) % 1;
+    for (let i = 0; i < this.n; i++) {
+      const a = s[i * 3]!, q = s[i * 3 + 1]!, c = s[i * 3 + 2]!;
+      p.setXYZ(i, (w(a + (t * d.x) / b.x) - 0.5) * b.x + Math.sin(t + i) * 0.05, w(q + (t * d.y) / b.y) * b.y, (w(c + (t * d.z) / b.z) - 0.5) * b.z);
+    }
+    p.needsUpdate = true;
+  }
+}
+
+export function setGlow(v: number): void { (skin('glow') as MeshStandardMaterial).emissiveIntensity = v; }
