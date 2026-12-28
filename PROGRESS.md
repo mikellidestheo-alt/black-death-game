@@ -22,7 +22,6 @@ What is done, what is next, anything blocked.
 - Watch the opening film with sound: no person has heard the narrator and music together yet.
 - Listen to the music joins and the sound effects. No person has heard them yet.
 - Say which tools made the 49 pictures and 3 tracks (`CREDITS.md`). Theo has confirmed the licences.
-- The pack prints the test link. The game's own address now works, so change it in the pack before selling it.
 
 ## Next
 - Fixes from Theo's testing, then the website steps in `BUILD_PLAN.md` section 11.
