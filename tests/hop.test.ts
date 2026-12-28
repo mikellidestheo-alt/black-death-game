@@ -4,9 +4,10 @@ import { HOP, aimFromDrag, along, hopHeight, hopTime, landing } from '../src/rul
 const room = { minX: -2, maxX: 2, minZ: -2, maxZ: 1 };
 
 describe('hopping', () => {
-  it('goes the opposite way to the drag', () => {
+  it('goes left for left, right for right, and forwards when pulled down', () => {
     const a = aimFromDrag(100, 0)!;
-    expect(a.dirX).toBeCloseTo(-1);
+    expect(a.dirX).toBeCloseTo(1);
+    expect(aimFromDrag(-100, 0)!.dirX).toBeCloseTo(-1);
     expect(a.dirZ).toBeCloseTo(0);
     expect(aimFromDrag(0, 100)!.dirZ).toBeCloseTo(-1);
   });
